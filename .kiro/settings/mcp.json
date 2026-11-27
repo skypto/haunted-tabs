@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"],
+      "autoApprove": [],
+      "disabled": false
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"],
+      "autoApprove": [],
+      "disabled": false
+    },
+    "figma": {
+      "url": "{{FIGMA_MCP_URL_OR_LOCAL_DEV_MODE_URL}}",
+      "disabled": true
+    }
+  }
+}

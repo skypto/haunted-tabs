@@ -1,0 +1,22 @@
+# Dependencies / build output
+node_modules/
+.output/
+dist/
+.wxt/
+*.log
+
+# Env — NEVER commit a real key. .env.example is the only env file in git.
+.env
+.env.local
+.env.*.local
+
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+
+# Additional exclusions
+kiro-prompts
+
+# NOTE: NEVER ignore .kiro — Kiroween requires /.kiro at the repo root.
+# Do not add ".kiro" to this file.

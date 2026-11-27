@@ -1,0 +1,91 @@
+/* Haunted Tabs — haunting tokens.
+   Rule: spooky effects MUST signal haunt score, never block clicks.
+   Buttons keep full opacity and pointer events. Effects-off toggle and
+   prefers-reduced-motion disable fog/flicker entirely. */
+:root {
+  --hw-ink: #0b0714;
+  --hw-surface: #17102a;
+  --hw-surface-2: #221741;
+  --hw-text: #f2ecff;
+  --hw-muted: #b8a8d9;
+  --hw-orange: #ff7a1a;
+  --hw-violet: #8b5cf6;
+  --hw-green: #34d399;
+  --hw-amber: #fbbf24;
+  --hw-red: #f87171;
+  --hw-border: #3b2a63;
+  --hw-radius: 12px;
+  --hw-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --hw-font-display: "Georgia", serif;
+}
+
+.hw-popup, .hw-sidepanel {
+  width: 380px;
+  max-width: 100%;
+  min-height: 400px;
+  background: var(--hw-ink);
+  color: var(--hw-text);
+  font-family: var(--hw-font);
+  padding: 14px;
+  box-sizing: border-box;
+}
+.hw-sidepanel { width: 100%; min-height: 100vh; }
+.hw-header h1 { font-family: var(--hw-font-display); color: var(--hw-orange); margin: 0 0 4px; font-size: 22px; }
+.hw-header p { color: var(--hw-muted); margin: 0 0 10px; font-size: 13px; }
+.hw-muted { color: var(--hw-muted); font-size: 12px; }
+
+.hw-ghost-card {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--hw-surface);
+  border: 1px solid var(--hw-border);
+  border-radius: var(--hw-radius);
+  padding: 10px; margin: 8px 0;
+  opacity: var(--ghost-opacity, 1);
+}
+.hw-ghost-card.hw-possessed { border-color: var(--hw-red); animation: hw-flicker 2.4s infinite; }
+.hw-ghost-card.hw-haunted { border-color: var(--hw-orange); }
+.hw-ghost-card.hw-eerie { border-color: var(--hw-violet); }
+.hw-ghost-emoji { font-size: 22px; }
+.hw-ghost-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hw-ghost-title { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hw-ghost-meta { font-size: 11px; color: var(--hw-muted); }
+.hw-ghost-summary { font-size: 12px; }
+.hw-summary-source { font-size: 10px; color: var(--hw-muted); }
+.hw-ghost-actions { display: flex; flex-direction: column; gap: 4px; }
+.hw-ghost-actions button, .hw-banish-all, .hw-undo, .hw-filter button {
+  background: var(--hw-surface-2); color: var(--hw-text);
+  border: 1px solid var(--hw-border); border-radius: 8px;
+  padding: 5px 8px; font-size: 12px; cursor: pointer;
+}
+.hw-ghost-actions button:hover, .hw-banish-all:hover { border-color: var(--hw-orange); }
+.hw-banish-all { width: 100%; margin: 6px 0; color: var(--hw-orange); }
+.hw-filter { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.hw-filter-active { background: var(--hw-orange) !important; color: #1a0b00 !important; border-color: var(--hw-orange) !important; }
+.hw-meter-track { height: 8px; background: var(--hw-surface-2); border-radius: 4px; overflow: hidden; }
+.hw-meter-fill { height: 100%; background: var(--hw-violet); }
+.hw-meter.hw-haunted .hw-meter-fill { background: var(--hw-orange); }
+.hw-meter.hw-possessed .hw-meter-fill { background: var(--hw-red); }
+.hw-meter.hw-calm .hw-meter-fill { background: var(--hw-green); }
+.hw-notice { background: var(--hw-surface-2); border: 1px solid var(--hw-orange); border-radius: 8px; padding: 8px; font-size: 12px; margin: 8px 0; }
+.hw-empty { color: var(--hw-muted); font-size: 13px; }
+.hw-footer { margin-top: 10px; font-size: 12px; }
+.hw-seance { background: var(--hw-surface); border: 1px solid var(--hw-violet); border-radius: var(--hw-radius); padding: 10px; margin: 10px 0; }
+.hw-archive-card { background: var(--hw-surface); border: 1px solid var(--hw-border); border-radius: var(--hw-radius); padding: 8px; margin: 6px 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.hw-archive-card a { color: var(--hw-orange); }
+
+@keyframes hw-flicker {
+  0%, 100% { opacity: var(--ghost-opacity, 1); }
+  50% { opacity: calc(var(--ghost-opacity, 1) * 0.75); }
+  52% { opacity: var(--ghost-opacity, 1); }
+}
+@keyframes hw-fog {
+  from { transform: translateX(-10px); }
+  to { transform: translateX(10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-ghost-card.hw-possessed { animation: none; }
+  * { animation-duration: 0.01ms !important; }
+}
+.hw-effects-off .hw-ghost-card.hw-possessed { animation: none; }
+.hw-effects-off .hw-ghost-card { opacity: 1 !important; }

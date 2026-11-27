@@ -1,0 +1,65 @@
+# Haunted Tabs 👻
+
+**Neglected tabs come back as ghosts. Exorcise them, resurrect them, or lay them to rest.**
+
+Kiroween 2026 — **Costume Contest**. A Chrome extension (Manifest V3, WXT + React 19 + TypeScript + Tailwind v4). Built with Kiro.
+
+## What it does
+Open 30 tabs, forget 25 of them. Haunted Tabs lists every open tab as a ghost:
+
+- **Wraith** — unclicked for >24 hours
+- **Specter** — a duplicate of another open tab
+- **Poltergeist** — noisy / auto-playing / heavy
+- **Shade** — pinned but forgotten for >7 days
+
+Each ghost has a **haunt score 0–100**, a one-line summary, and an age. The older the tab, the more ghostly it looks: it fades, fogs, and flickers. That is the point — the haunting *is* the urgency signal.
+
+Per tab you can:
+- **Resurrect** — focus the tab
+- **Exorcise** — close it, with **undo for 30 seconds**
+- **Archive** — save title + URL + summary to the Graveyard, then close it
+
+**Banish All Duplicates** closes every Specter in one click (with undo).
+
+The **Graveyard** (side panel) holds archived tabs and a **séance digest**: "You have 14 ghosts, 3 duplicates, oldest is X from 9 days ago."
+
+## AI — Gemini, BYOK, optional
+With your own Gemini API key (pasted in Settings, stored only in `chrome.storage.local`), Gemini writes the one-line summaries, groups similar tabs, and drafts the séance digest. Without a key, **demo mode** works fully with a built-in rule-based summariser — every summary is labelled **AI** or **Rule-based** in the UI.
+
+By default only the tab title, URL and domain are sent to Gemini. Page content is never sent unless you explicitly opt in.
+
+## Run it
+```bash
+npm install
+npm run dev        # WXT dev — opens Chrome with the extension loaded
+npm run build      # production build in .output/chrome-mv3/
+npm test           # Vitest + fast-check
+npm run eval       # ghost scores on the demo data
+```
+
+### Load unpacked (for judges)
+1. `npm run build`
+2. Open `chrome://extensions`, turn on **Developer mode**
+3. **Load unpacked** → select `.output/chrome-mv3/`
+4. Click the Haunted Tabs icon. No login, no key needed — demo ghosts appear if you have few tabs open, or open `demo/index.html` in any browser for the standalone web demo.
+
+## Tech
+WXT 0.20.x · React 19 · TypeScript · Tailwind CSS v4 · Vite · Vitest + fast-check · Gemini 2.5 Flash (BYOK) · `chrome.tabs` / `chrome.storage.local` / `chrome.alarms` — no backend server, no login.
+
+## Permissions — minimum only
+`tabs`, `storage`, `alarms`, `sidePanel`. No `<all_urls>` host permission. The content script (optional page-haunting overlay) is off by default and opt-in only.
+
+## Project structure
+```
+entrypoints/  background.ts, popup/, sidepanel/, content.ts (opt-in)
+src/lib/      ghosts.ts (scoring), ai.ts (Gemini + fallback), storage.ts, demo-data.ts
+src/components/  GhostCard, HauntMeter, GhostFilter
+src/styles/   haunted.css (tokens, fog, flicker, reduced-motion)
+.kiro/        steering, hooks, agents, specs, MCP settings
+kiro-prompts/ paste-ready Kiro prompts, in build order
+demo/         standalone web demo — no extension needed
+docs/         submission checklist, Devpost copy, demo script, Kiro log
+```
+
+## License
+MIT — see `LICENSE`. Copyright (c) 2026 Kesse.

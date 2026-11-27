@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "name": "AI guardrail check",
+  "description": "Checks AI summaries follow the guardrails",
+  "version": "1",
+  "when": { "type": "fileEdit", "patterns": ["src/lib/ai.ts", "entrypoints/popup/**", "entrypoints/sidepanel/**"] },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Check the edited file against the AI guardrails in .kiro/steering/security.md: (1) only title/URL/domain sent to Gemini by default, never page content unless pageContentOptIn is on, (2) every summary is labelled AI or rule-based in the UI, (3) the API key is never logged or hardcoded. Report pass/fail per guardrail."
+  }
+}
