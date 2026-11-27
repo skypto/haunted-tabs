@@ -2,7 +2,7 @@
 // Works in the real extension (chrome.tabs) and falls back to demo data
 // when chrome.tabs is unavailable (web demo / preview).
 import { useEffect, useMemo, useState } from 'react';
-import { scoreTab, type GhostTab, type RawTabInput } from '../../src/lib/ghosts';
+import { scoreTab, sortGhosts, type GhostTab, type RawTabInput } from '../../src/lib/ghosts';
 import { ruleSummary } from '../../src/lib/ai';
 import { DEMO_TABS } from '../../src/lib/demo-data';
 import GhostCard from '../../src/components/GhostCard';
@@ -30,10 +30,10 @@ export default function App() {
         lastAccessed: t.lastAccessed ?? now,
         windowId: t.windowId,
       }));
-      setGhosts(inputs.map((t) => scoreTab(t, inputs, now)));
+      setGhosts(sortGhosts(inputs.map((t) => scoreTab(t, inputs, now))));
       setIsDemo(false);
     } else {
-      setGhosts(DEMO_TABS.map((t) => scoreTab(t, DEMO_TABS, now)));
+      setGhosts(sortGhosts(DEMO_TABS.map((t) => scoreTab(t, DEMO_TABS, now))));
       setIsDemo(true);
     }
   }

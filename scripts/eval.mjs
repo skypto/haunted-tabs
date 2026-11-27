@@ -27,6 +27,7 @@ function score(t) {
   if (t.audible) s += 15;
   if (t.pinned && t.ageH > 24 * 7) s += 12;
   if (t.pinned) s -= 8;
+  if (!t.title) s += 5;
   return { ...t, score: Math.max(0, Math.min(100, Math.round(s))), type: dup ? 'specter' : t.audible ? 'poltergeist' : t.pinned && t.ageH > 24 * 7 ? 'shade' : 'wraith' };
 }
 const scored = tabs.map(score).sort((a, b) => b.score - a.score);

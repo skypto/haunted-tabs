@@ -1,7 +1,7 @@
 // Haunted Tabs — ghost scoring tests (Vitest + fast-check).
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { scoreTab, classifyGhost, hauntLevelFor, type RawTabInput } from '../src/lib/ghosts';
+import { scoreTab, classifyGhost, hauntLevelFor, sortGhosts, domainOf, type RawTabInput } from '../src/lib/ghosts';
 
 const now = Date.now();
 function tab(over: Partial<RawTabInput> = {}): RawTabInput {
@@ -60,6 +60,79 @@ describe('scoreTab', () => {
         return b.score >= a.score;
       }),
       { numRuns: 100 },
+    );
+  });
+  it('matches the spec age ramp: 3h≈18, 24h≈35, 72h≈55, 12d≈79', () => {
+    const at = (h: number) => scoreTab(tab({ lastAccessed: now - h * 3_600_000 }), [], now).score;
+    expect(at(3)).toBe(18);
+    expect(at(24)).toBe(35);
+    expect(at(72)).toBe(55);
+    expect(at(24 * 12)).toBe(79);
+  });
+  it('applies duplicate +18, audible +15, untitled +5, pinned −8, pinned>7d +12', () => {
+    const base = (over: Partial<RawTabInput>, all: RawTabInput[] = []) =>
+      scoreTab(tab({ lastAccessed: now - 72 * 3_600_000, ...over }), all, now).score; // base 55
+    expect(base({})).toBe(55);
+    expect(base({ id: 1 }, [tab({ id: 2 })])).toBe(73);
+    expect(base({ audible: true })).toBe(70);
+    expect(base({ title: '' })).toBe(60);
+    expect(base({ pinned: true })).toBe(47);
+    // 8 days pinned: ramp 15+80*192/264 = 73.2, +12 −8 = 77.2
+    expect(base({ pinned: true, lastAccessed: now - 192 * 3_600_000 })).toBe(77);
+  });
+  it('type precedence: specter > poltergeist > shade > wraith', () => {
+    const old = now - 24 * 9 * 3_600_000;
+    const t = tab({ audible: true, pinned: true, lastAccessed: old });
+    expect(classifyGhost(t, true, now)).toBe('specter');
+    expect(classifyGhost(t, false, now)).toBe('poltergeist');
+    expect(classifyGhost({ ...t, audible: false }, false, now)).toBe('shade');
+    expect(classifyGhost({ ...t, audible: false, pinned: false }, false, now)).toBe('wraith');
+    expect(classifyGhost(tab({ pinned: true }), false, now)).toBe('wraith');
+  });
+  it('haunt level boundaries: 29/30, 54/55, 79/80', () => {
+    expect(hauntLevelFor(29)).toBe('calm');
+    expect(hauntLevelFor(30)).toBe('eerie');
+    expect(hauntLevelFor(54)).toBe('eerie');
+    expect(hauntLevelFor(55)).toBe('haunted');
+    expect(hauntLevelFor(79)).toBe('haunted');
+    expect(hauntLevelFor(80)).toBe('possessed');
+  });
+  it('sortGhosts orders by score descending without mutating input', () => {
+    const all = [tab({ id: 1, lastAccessed: now - 3_600_000 }), tab({ id: 2, url: 'https://x.test/', lastAccessed: now - 240 * 3_600_000 })];
+    const scored = all.map((t) => scoreTab(t, all, now));
+    const copy = [...scored];
+    const sorted = sortGhosts(scored);
+    expect(sorted.map((g) => g.id)).toEqual([2, 1]);
+    expect(scored).toEqual(copy);
+  });
+  it('domainOf strips www and tolerates bad URLs', () => {
+    expect(domainOf('https://www.example.com/a?b=1')).toBe('example.com');
+    expect(domainOf('not a url')).toBe('not a url');
+  });
+  it('property: score is always within 0–100 for any input', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 24 * 800 }), fc.boolean(), fc.boolean(), fc.string(), (h, pinned, audible, title) => {
+        const t = tab({ lastAccessed: now - h * 3_600_000, pinned, audible, title });
+        const s = scoreTab(t, [t, { ...t, id: 2 }], now).score;
+        return Number.isInteger(s) && s >= 0 && s <= 100;
+      }),
+      { numRuns: 200 },
+    );
+  });
+  it('property: monotonic with age when pinned/audible/title/duplicate are fixed', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 0, max: 24 * 60 }), fc.integer({ min: 0, max: 24 * 60 }),
+        fc.boolean(), fc.boolean(), fc.string(), fc.boolean(),
+        (h1, h2, pinned, audible, title, dup) => {
+          const mk = (h: number) => {
+            const t = tab({ lastAccessed: now - h * 3_600_000, pinned, audible, title });
+            return scoreTab(t, dup ? [t, { ...t, id: 2 }] : [t], now).score;
+          };
+          return mk(Math.max(h1, h2)) >= mk(Math.min(h1, h2));
+        },
+      ),
+      { numRuns: 300 },
     );
   });
 });

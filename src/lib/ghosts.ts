@@ -42,8 +42,9 @@ function ageScore(ageHours: number): number {
   return 15 + (80 * ageHours) / (ageHours + 72);
 }
 
-export function classifyGhost(input: RawTabInput, isDuplicate: boolean): GhostType {
-  const ageHours = (Date.now() - input.lastAccessed) / 3_600_000;
+/** Precedence: Specter (duplicate) > Poltergeist (audible) > Shade (pinned >7d) > Wraith. */
+export function classifyGhost(input: RawTabInput, isDuplicate: boolean, now = Date.now()): GhostType {
+  const ageHours = (now - input.lastAccessed) / 3_600_000;
   if (isDuplicate) return 'specter';
   if (input.audible) return 'poltergeist';
   if (input.pinned && ageHours > 24 * 7) return 'shade';
@@ -71,7 +72,7 @@ export function scoreTab(input: RawTabInput, all: RawTabInput[], now = Date.now(
   if (input.pinned) score -= 8; // pinned tabs are intentional — a little less haunted
   if (!input.title) score += 5;
 
-  const type = classifyGhost(input, isDuplicate);
+  const type = classifyGhost(input, isDuplicate, now);
   const finalScore = clampScore(score);
   return {
     ...input,
@@ -84,7 +85,7 @@ export function scoreTab(input: RawTabInput, all: RawTabInput[], now = Date.now(
   };
 }
 
-/** Oldest ghost first. Ties break by score, then title. */
+/** Most haunted first. Ties break by age (older first). Does not mutate the input. */
 export function sortGhosts(ghosts: GhostTab[]): GhostTab[] {
   return [...ghosts].sort((a, b) => b.score - a.score || b.ageHours - a.ageHours);
 }
