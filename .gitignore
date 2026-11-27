@@ -17,6 +17,11 @@ dist/
 
 # Additional exclusions
 kiro-prompts
+docs/demo-script.md
+docs/DEVPOST_SUBMISSION.md
+docs/FILL_ME.md
+docs/KIRO_WRITEUP_TEMPLATE.md
+docs/SUBMISSION_CHECKLIST.md
 
 # NOTE: NEVER ignore .kiro — Kiroween requires /.kiro at the repo root.
 # Do not add ".kiro" to this file.
