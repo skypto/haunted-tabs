@@ -4,6 +4,7 @@
 - The popup lists all open tabs in the current browser, sorted by haunt score descending.
 - Each row shows: ghost emoji + type label, title, domain, age, haunt score 0–100, one-line summary, summary source (AI / rule-based).
 - Acceptance: with 12 demo tabs, the popup shows 12 rows, oldest/highest-scored first.
+- Chrome-internal pages are not ghosts and are excluded from counts, digest, and scores.
 
 ## R2 — Ghost types and scoring
 - Types: Wraith (unclicked >24h), Specter (duplicate URL), Poltergeist (audible), Shade (pinned >7 days).

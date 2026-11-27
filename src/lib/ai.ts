@@ -42,7 +42,9 @@ export function buildDigest(ghosts: GhostTab[]): string {
     `You have ${ghosts.length} ghosts (average haunt ${avg}/100), ` +
     `${dupes} duplicate${dupes === 1 ? '' : 's'}. ` +
     `Oldest is "${oldest.title || oldest.url}" from ${Math.round(oldest.ageHours)} hours ago. ` +
-    `Consider exorcising the duplicates and resurrecting the oldest.`
+    (dupes > 0
+      ? 'Consider exorcising the duplicates and resurrecting the oldest.'
+      : 'Consider resurrecting the oldest.')
   );
 }
 

@@ -2,42 +2,28 @@
 // Works in the real extension (chrome.tabs) and falls back to demo data
 // when chrome.tabs is unavailable (web demo / preview).
 import { useEffect, useMemo, useState } from 'react';
-import { scoreTab, sortGhosts, type GhostTab, type RawTabInput } from '../../src/lib/ghosts';
+import type { GhostTab } from '../../src/lib/ghosts';
 import { ruleSummary } from '../../src/lib/ai';
-import { DEMO_TABS } from '../../src/lib/demo-data';
+import { loadGhosts } from '../../src/chrome/loadGhosts';
 import GhostCard from '../../src/components/GhostCard';
 import HauntMeter from '../../src/components/HauntMeter';
 import GhostFilter from '../../src/components/GhostFilter';
-
 type Filter = 'all' | 'wraith' | 'specter' | 'poltergeist' | 'shade';
-
 export default function App() {
   const [ghosts, setGhosts] = useState<GhostTab[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
   const [undoNotice, setUndoNotice] = useState<string | null>(null);
   const [isDemo, setIsDemo] = useState(false);
-
+  const [loading, setLoading] = useState(true);
   async function load() {
-    const now = Date.now();
-    if (typeof chrome !== 'undefined' && chrome.tabs?.query) {
-      const tabs = await chrome.tabs.query({});
-      const inputs: RawTabInput[] = tabs.map((t) => ({
-        id: t.id ?? -1,
-        title: t.title ?? '',
-        url: t.url ?? '',
-        pinned: Boolean(t.pinned),
-        audible: Boolean(t.audible),
-        lastAccessed: t.lastAccessed ?? now,
-        windowId: t.windowId,
-      }));
-      setGhosts(sortGhosts(inputs.map((t) => scoreTab(t, inputs, now))));
-      setIsDemo(false);
-    } else {
-      setGhosts(sortGhosts(DEMO_TABS.map((t) => scoreTab(t, DEMO_TABS, now))));
-      setIsDemo(true);
+    try {
+      const res = await loadGhosts();
+      setGhosts(res.ghosts);
+      setIsDemo(res.isDemo);
+    } finally {
+      setLoading(false);
     }
   }
-
   useEffect(() => { void load(); }, []);
 
   const shown = useMemo(
@@ -48,6 +34,18 @@ export default function App() {
     ? Math.round(ghosts.reduce((s, g) => s + g.score, 0) / ghosts.length)
     : 0;
 
+  // Close every duplicate except one survivor per URL (the most recently used),
+  // so banishing never removes the last copy of a page.
+  const banishable = useMemo(() => {
+    const keep = new Map<string, GhostTab>();
+    for (const g of ghosts) {
+      if (g.type !== 'specter') continue;
+      const key = g.url.split('#')[0];
+      const cur = keep.get(key);
+      if (!cur || g.lastAccessed > cur.lastAccessed) keep.set(key, g);
+    }
+    return ghosts.filter((g) => g.type === 'specter' && keep.get(g.url.split('#')[0])?.id !== g.id);
+  }, [ghosts]);
   async function resurrect(g: GhostTab) {
     if (typeof chrome !== 'undefined' && chrome.tabs?.update) {
       await chrome.tabs.update(g.id, { active: true });
@@ -79,17 +77,17 @@ export default function App() {
     }
   }
   async function banishDuplicates() {
-    const dupes = ghosts.filter((g) => g.type === 'specter');
-    for (const g of dupes) await exorcise(g);
+    for (const g of banishable) await exorcise(g);
   }
 
   return (
     <main className="hw-popup" data-intensity="spooky">
       <header className="hw-header">
         <h1>👻 Haunted Tabs</h1>
-        <p>{ghosts.length} ghosts in this browser{isDemo ? ' — demo mode' : ''}</p>
+        <p>{loading ? 'Summoning ghosts…' : `${ghosts.length} ghosts in this browser`}</p>
         <HauntMeter value={avgHaunt} label="Average haunt" />
       </header>
+      {isDemo && <div className="hw-notice" role="note">Demo mode — 12 sample ghosts, no key needed</div>}
       {undoNotice && <div className="hw-notice" role="status">{undoNotice}</div>}
       <GhostFilter value={filter} onChange={setFilter} counts={{
         all: ghosts.length,
@@ -99,10 +97,10 @@ export default function App() {
         shade: ghosts.filter((g) => g.type === 'shade').length,
       }} />
       <button className="hw-banish-all" onClick={() => void banishDuplicates()}>
-        Banish all duplicates ({ghosts.filter((g) => g.type === 'specter').length})
+        Banish all duplicates ({banishable.length})
       </button>
       <section aria-label="Ghost tabs">
-        {shown.length === 0 && <p className="hw-empty">No ghosts match this filter. The house is quiet… for now.</p>}
+        {!loading && shown.length === 0 && <p className="hw-empty">No ghosts. The house is quiet… for now.</p>}
         {shown.map((g) => (
           <GhostCard
             key={`${g.id}-${g.url}`}

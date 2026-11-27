@@ -2,31 +2,34 @@
 // Archive and undo live in chrome.storage.local; demo data is used when
 // chrome.storage is unavailable.
 import { useEffect, useState } from 'react';
-import { DEMO_TABS } from '../../src/lib/demo-data';
 import { buildDigest } from '../../src/lib/ai';
-import { scoreTab } from '../../src/lib/ghosts';
+import { loadGhosts } from '../../src/chrome/loadGhosts';
 import type { ArchiveEntry } from '../../src/lib/storage';
-
 export default function App() {
   const [archive, setArchive] = useState<ArchiveEntry[]>([]);
   const [digest, setDigest] = useState('');
+  const [isDemo, setIsDemo] = useState(false);
   const [undoCount, setUndoCount] = useState(0);
-
+  async function refresh() {
+    // Same source and scoring as the popup, so the digest numbers match it.
+    const { ghosts, isDemo: demo } = await loadGhosts();
+    setDigest(buildDigest(ghosts));
+    setIsDemo(demo);
+    if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+      const { archive: a = [], undoStack = [] } = await chrome.storage.local.get(['archive', 'undoStack']);
+      setArchive(a as ArchiveEntry[]);
+      const fresh = (undoStack as { closedAt: number }[]).filter((e) => Date.now() - e.closedAt < 30_000);
+      setUndoCount(fresh.length);
+    }
+  }
   useEffect(() => {
-    void (async () => {
-      const ghosts = DEMO_TABS.map((t) => scoreTab(t, DEMO_TABS, Date.now()));
-      setDigest(buildDigest(ghosts));
-      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-        const { archive: a = [], undoStack = [] } = await chrome.storage.local.get([
-          'archive',
-          'undoStack',
-        ]);
-        setArchive(a as ArchiveEntry[]);
-        setUndoCount((undoStack as unknown[]).length);
-      }
-    })();
+    void refresh();
+    if (typeof chrome === 'undefined' || !chrome.storage?.onChanged) return;
+    // The background rewrites ghostScores whenever tabs change; refresh the digest then.
+    const onChange = () => void refresh();
+    chrome.storage.onChanged.addListener(onChange);
+    return () => chrome.storage.onChanged.removeListener(onChange);
   }, []);
-
   async function undoLast() {
     if (typeof chrome === 'undefined' || !chrome.storage?.local) return;
     const { undoStack = [] } = await chrome.storage.local.get('undoStack');
@@ -47,7 +50,7 @@ export default function App() {
       <section className="hw-seance" aria-label="Séance digest">
         <h2>🔮 Séance digest</h2>
         <p>{digest}</p>
-        <p className="hw-muted">Rule-based digest in demo mode. With a Gemini key, this is drafted by AI.</p>
+        <p className="hw-muted">{isDemo ? 'Demo mode — 12 sample ghosts. ' : ''}Rule-based digest. With a Gemini key, this is drafted by AI.</p>
       </section>
       {undoCount > 0 && (
         <button className="hw-undo" onClick={() => void undoLast()}>
