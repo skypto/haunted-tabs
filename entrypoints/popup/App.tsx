@@ -68,6 +68,16 @@ export default function App() {
     window.setTimeout(() => setUndoNotice(null), 5000);
   }
 
+  async function openGraveyard() {
+    if (typeof chrome === 'undefined' || !chrome.sidePanel?.open || !chrome.windows?.getCurrent) return;
+    try {
+      const win = await chrome.windows.getCurrent();
+      if (win.id === undefined) return;
+      await chrome.sidePanel.open({ windowId: win.id });
+    } catch (err) {
+      console.warn('Could not open the Graveyard side panel', err);
+    }
+  }
   async function banishDuplicates() {
     const dupes = ghosts.filter((g) => g.type === 'specter');
     for (const g of dupes) await exorcise(g);
@@ -105,7 +115,7 @@ export default function App() {
         ))}
       </section>
       <footer className="hw-footer">
-        <button onClick={() => chrome?.sidePanel?.open?.({ windowId: -1 } as never)}>
+        <button onClick={() => void openGraveyard()}>
           Open the Graveyard →
         </button>
       </footer>

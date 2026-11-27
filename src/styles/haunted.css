@@ -40,9 +40,11 @@
   border: 1px solid var(--hw-border);
   border-radius: var(--hw-radius);
   padding: 10px; margin: 8px 0;
-  opacity: var(--ghost-opacity, 1);
 }
-.hw-ghost-card.hw-possessed { border-color: var(--hw-red); animation: hw-flicker 2.4s infinite; }
+/* Ghost opacity applies to the emoji and text only, never to buttons. */
+.hw-ghost-emoji, .hw-ghost-body { opacity: var(--ghost-opacity, 1); }
+.hw-ghost-card.hw-possessed { border-color: var(--hw-red); }
+.hw-ghost-card.hw-possessed .hw-ghost-emoji, .hw-ghost-card.hw-possessed .hw-ghost-body { animation: hw-flicker 2.4s infinite; }
 .hw-ghost-card.hw-haunted { border-color: var(--hw-orange); }
 .hw-ghost-card.hw-eerie { border-color: var(--hw-violet); }
 .hw-ghost-emoji { font-size: 22px; }
@@ -84,8 +86,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hw-ghost-card.hw-possessed { animation: none; }
+  .hw-ghost-card.hw-possessed .hw-ghost-emoji, .hw-ghost-card.hw-possessed .hw-ghost-body { animation: none; }
   * { animation-duration: 0.01ms !important; }
 }
-.hw-effects-off .hw-ghost-card.hw-possessed { animation: none; }
-.hw-effects-off .hw-ghost-card { opacity: 1 !important; }
+.hw-effects-off .hw-ghost-card .hw-ghost-emoji, .hw-effects-off .hw-ghost-card .hw-ghost-body { animation: none !important; opacity: 1 !important; }

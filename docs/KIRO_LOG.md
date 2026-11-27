@@ -18,3 +18,15 @@ Log every Kiro session here. This log is evidence for the Devpost "how you used 
 - **Kiro features used:** spec / steering / hooks / MCP (context7, playwright) / Crew agents / PBT / Kiro powers / IDE / CLI
 - **Concrete example:** ...
 -->
+## 2026-11-27 — Prompt 01: scaffold runs, popup verified with demo ghosts
+- **What:** Read the spec (requirements, design) and tech steering. `npm install` (463 packages), `npm run dev` started the WXT dev server and built `.output/chrome-mv3-dev/`. `npm run build`, `npm run typecheck` and `npm test` (7/7) pass. PNG icons (16/32/48/128) were already present and valid. Rendered `popup.html` from the production build in headless Chrome: header "Haunted Tabs", HauntMeter (avg 64/100), GhostFilter, 12 demo ghosts. Fixed a design-rule violation in `src/styles/haunted.css`: ghost opacity and flicker were applied to the whole card, which dimmed the action buttons. They now apply only to the emoji and text.
+- **Kiro features used:** IDE agent session (reading spec and steering). No hooks fired, no MCP, no Crew agents, no PBT run beyond the existing test file.
+- **Concrete example:** The design-theme steering rule ("Ghost opacity never applies to buttons") exposed the card-level opacity bug in the screenshot.
+## 2026-11-27 — Prompt 01 fix: Chrome rejected the manifest on load
+- **What:** Loading `.output/chrome-mv3/` unpacked in normal Chrome failed with "Invalid value for 'content_scripts[0].matches'. There must be at least one match specified." Headless rendering of `popup.html` had not exercised manifest validation. Fix: `registration: 'runtime'` in `entrypoints/content.ts` (manifest now has `content_scripts: []`, `matches: []` kept in source), and removed the empty-`matches` `web_accessible_resources` entry from `wxt.config.ts` (unused, and likely to be rejected next).
+- **Kiro features used:** IDE agent session only. No hooks, MCP or Crew agents.
+- **Concrete example:** The user's real-Chrome test caught what the headless check could not.
+## 2026-11-27 — Prompt 01 fix: "Open the Graveyard" button
+- **What:** The popup button called `chrome.sidePanel.open({ windowId: -1 })`, which failed with "No window with id: -1". `entrypoints/popup/App.tsx` now gets the window via `chrome.windows.getCurrent()` and passes its id (errors are caught and logged with `console.warn`). Verified by the user in normal Chrome after reloading the extension: the side panel opens and shows the placeholder Graveyard. An earlier "no sidebar" report came from a stale error entry on `chrome://extensions` and an unreloaded extension, not from the new code. `npm run typecheck` and `npm test` (7/7) pass. The Graveyard digest is still demo placeholder text (Prompt 03).
+- **Kiro features used:** IDE agent session only. No hooks, MCP or Crew agents.
+- **Concrete example:** Checking the built chunk for `windowId:-1` showed the new code was in the build, which pointed to a stale error rather than a failed fix.

@@ -23,11 +23,5 @@ export default defineConfig({
       48: 'icon/icon48.png',
       128: 'icon/icon128.png',
     },
-    web_accessible_resources: [
-      {
-        resources: ['icon/*.png'],
-        matches: [],
-      },
-    ],
   },
 });
