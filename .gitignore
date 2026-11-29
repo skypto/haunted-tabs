@@ -16,6 +16,7 @@ dist/
 !.vscode/extensions.json
 
 # Additional exclusions
+Helpers
 kiro-prompts
 docs/demo-script.md
 docs/DEVPOST_SUBMISSION.md
