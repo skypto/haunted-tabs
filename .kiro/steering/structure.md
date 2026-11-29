@@ -6,7 +6,9 @@ entrypoints/popup/            popup.html + main.tsx + App.tsx
 entrypoints/sidepanel/        sidepanel.html + main.tsx + App.tsx (Graveyard)
 entrypoints/content.ts        opt-in page haunting only, disabled by default
 src/lib/ghosts.ts             scoring — pure, tested
-src/lib/ai.ts                 Gemini BYOK + rule-based fallback + digest
+src/lib/ai.ts                 summaries + digest + getSummaries (on-device AI entry, rule-based fallback)
+src/lib/summary-rules.ts      informative rule-based summary (pure)
+src/lib/ai/                   chromeAi.ts, router.ts, prompts.ts, refresh.ts, diagnose.ts, types.ts
 src/lib/storage.ts            chrome.storage.local wrappers + memory fallback
 src/lib/demo-data.ts          12 sample ghosts
 src/components/              GhostCard, HauntMeter, GhostFilter

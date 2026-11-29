@@ -19,10 +19,21 @@ const tabs = [
   { id: 11, title: 'Wikipedia — Teletext', url: 'https://en.wikipedia.org/wiki/Teletext', ageH: 24 * 8, pinned: false, audible: false },
   { id: 12, title: 'Wikipedia — Teletext', url: 'https://en.wikipedia.org/wiki/Teletext', ageH: 24 * 8 + 1, pinned: false, audible: false },
 ];
+// Keep in sync with duplicateKey() in src/lib/ghosts.ts.
+const TRACKING = /^(utm_.*|gclid|fbclid|msclkid|guccounter|mc_cid|mc_eid|igshid|_ga)$/i;
+function dupKey(url) {
+  try {
+    const u = new URL(url);
+    const q = [...u.searchParams.entries()].filter(([k]) => !TRACKING.test(k))
+      .sort(([a, av], [b, bv]) => (a === b ? av.localeCompare(bv) : a.localeCompare(b))).map(([k, v]) => `${k}=${v}`).join('&');
+    const path = u.pathname.length > 1 ? u.pathname.replace(/\/+$/, '') : '';
+    return `${u.hostname.toLowerCase().replace(/^www\./, '')}${path}${q ? `?${q}` : ''}`;
+  } catch { return url.split('#')[0]; }
+}
 function ageScore(h) { return 15 + (80 * h) / (h + 72); }
 function score(t) {
   let s = ageScore(t.ageH);
-  const dup = tabs.some((x) => x.id !== t.id && x.url.split('#')[0] === t.url.split('#')[0]);
+  const dup = tabs.some((x) => x.id !== t.id && dupKey(x.url) === dupKey(t.url));
   if (dup) s += 18;
   if (t.audible) s += 15;
   if (t.pinned && t.ageH > 24 * 7) s += 12;

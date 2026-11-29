@@ -1,7 +1,7 @@
 // Haunted Tabs — ghost scoring tests (Vitest + fast-check).
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { scoreTab, classifyGhost, hauntLevelFor, sortGhosts, domainOf, type RawTabInput } from '../src/lib/ghosts';
+import { scoreTab, classifyGhost, hauntLevelFor, sortGhosts, domainOf, duplicateKey, type RawTabInput } from '../src/lib/ghosts';
 
 const now = Date.now();
 function tab(over: Partial<RawTabInput> = {}): RawTabInput {
@@ -134,5 +134,29 @@ describe('scoreTab', () => {
       ),
       { numRuns: 300 },
     );
+  });
+});
+
+describe('duplicateKey', () => {
+  const same = (a: string, b: string) => duplicateKey(a) === duplicateKey(b);
+  it('treats the Yahoo redirect (guccounter) as the same page', () => {
+    expect(same('https://ca.yahoo.com/?p=us&guccounter=1', 'https://ca.yahoo.com/?p=us')).toBe(true);
+  });
+  it('ignores fragment, trailing slash, www, scheme, host case, param order, tracking params', () => {
+    expect(same('https://www.Example.test/a/#x', 'http://example.test/a')).toBe(true);
+    expect(same('https://e.test/p?b=2&a=1', 'https://e.test/p?a=1&b=2')).toBe(true);
+    expect(same('https://e.test/p?utm_source=x&id=7', 'https://e.test/p?id=7&gclid=abc')).toBe(true);
+  });
+  it('keeps real differences: other query params, different paths, different hosts', () => {
+    expect(same('https://e.test/search?q=a', 'https://e.test/search?q=b')).toBe(false);
+    expect(same('https://youtube.com/watch?v=1', 'https://youtube.com/watch?v=2')).toBe(false);
+    expect(same('https://e.test/a', 'https://e.test/b')).toBe(false);
+    expect(same('https://a.e.test/', 'https://b.e.test/')).toBe(false);
+  });
+  it('scoreTab flags the Yahoo pair as Specters', () => {
+    const a = tab({ id: 1, url: 'https://ca.yahoo.com/?p=us&guccounter=1' });
+    const b = tab({ id: 2, url: 'https://ca.yahoo.com/?p=us' });
+    expect(scoreTab(a, [a, b], now).type).toBe('specter');
+    expect(scoreTab(b, [a, b], now).type).toBe('specter');
   });
 });

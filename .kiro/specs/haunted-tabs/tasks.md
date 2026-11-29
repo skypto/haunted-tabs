@@ -16,8 +16,8 @@
 - [ ] 3.3 Side panel shows Graveyard + séance digest.
 
 ## Phase 4 — AI summaries (Nov 27) — prompt 04
-- [ ] 4.1 Settings page: paste Gemini key (BYOK), model picker, page-content opt-in (off by default).
-- [ ] 4.2 Batched Gemini summaries with rule-based fallback; labels AI / rule-based in UI.
+- [ ] 4.1 AI settings: on/off switch, Chrome AI status + download, Test connection.
+- [ ] 4.2 Batched on-device summaries with an informative rule-based fallback; source labelled in UI.
 - [ ] 4.3 Séance digest drafted by AI when a key is set, rule-based otherwise.
 
 ## Phase 5 — Haunting UI (Nov 27–28) — prompt 05

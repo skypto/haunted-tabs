@@ -13,18 +13,33 @@ export interface Settings {
   intensity: 'calm' | 'spooky' | 'possessed';
   effectsEnabled: boolean;
   aiEnabled: boolean;
-  geminiModel: string;
+  /** false: AI for the top 20 ghosts only. true: all tabs, in sequential batches of 20. */
+  aiAllTabs: boolean;
   pageContentOptIn: boolean;
 }
-
 export const DEFAULT_SETTINGS: Settings = {
   intensity: 'spooky',
   effectsEnabled: true,
   aiEnabled: true,
-  geminiModel: 'gemini-2.5-flash',
+  aiAllTabs: false,
   pageContentOptIn: false,
 };
-
+/**
+ * Merge stored settings over defaults: only fields that are `undefined` get a default,
+ * unknown legacy fields (geminiModel, aiProvider, openRouter*) are dropped, bad values fall back.
+ */
+export function normalizeSettings(stored: unknown): Settings {
+  const o = (stored && typeof stored === 'object' ? stored : {}) as Record<string, unknown>;
+  const d = DEFAULT_SETTINGS;
+  const bool = (v: unknown, f: boolean) => (typeof v === 'boolean' ? v : f);
+  return {
+    intensity: o.intensity === 'calm' || o.intensity === 'spooky' || o.intensity === 'possessed' ? o.intensity : d.intensity,
+    effectsEnabled: bool(o.effectsEnabled, d.effectsEnabled),
+    aiEnabled: bool(o.aiEnabled, d.aiEnabled),
+    aiAllTabs: bool(o.aiAllTabs, d.aiAllTabs),
+    pageContentOptIn: bool(o.pageContentOptIn, d.pageContentOptIn),
+  };
+}
 const memory = new Map<string, unknown>();
 
 export async function getStored<T>(key: string, fallback: T): Promise<T> {
@@ -43,10 +58,11 @@ export async function setStored(key: string, value: unknown): Promise<void> {
   memory.set(key, value);
 }
 
-export async function getApiKey(): Promise<string | null> {
-  return getStored<string | null>('geminiApiKey', null);
+export async function getSettings(): Promise<Settings> {
+  return normalizeSettings(await getStored<unknown>('settings', {}));
 }
-
-export async function setApiKey(key: string): Promise<void> {
-  await setStored('geminiApiKey', key);
+export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
+  const next = normalizeSettings({ ...(await getSettings()), ...patch });
+  await setStored('settings', next);
+  return next;
 }

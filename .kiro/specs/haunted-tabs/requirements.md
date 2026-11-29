@@ -9,6 +9,8 @@
 ## R2 — Ghost types and scoring
 - Types: Wraith (unclicked >24h), Specter (duplicate URL), Poltergeist (audible), Shade (pinned >7 days).
 - Score 0–100, clamped, monotonic with age (all else equal).
+- Duplicate means the same page after ignoring: `#fragment`, a trailing slash, `www.`, http vs https, host case, parameter order, and tracking parameters (`utm_*`, `gclid`, `fbclid`, `msclkid`, `guccounter`, `mc_cid`, `mc_eid`, `igshid`, `_ga`). Any other query parameter still makes pages different (two searches or two videos are not duplicates). The scoring formula is unchanged.
+- Acceptance: `https://ca.yahoo.com/?p=us` and `https://ca.yahoo.com/?p=us&guccounter=1` are duplicates; `https://example.test/search?q=a` and `?q=b` are not.
 - Acceptance: `tests/ghosts.test.ts` passes, including the fast-check property test; an old tab scores higher than a new tab with the same other inputs.
 
 ## R3 — Actions
@@ -19,9 +21,12 @@
 - Shows archived tabs and a séance digest: ghost count, duplicate count, oldest tab, average haunt.
 - Acceptance: archiving a tab makes it appear in the Graveyard; digest numbers match the popup.
 
-## R5 — AI summaries (BYOK)
-- With a Gemini key, summaries come from Gemini (batched, title/URL/domain only). Without a key, rule-based summaries are used and labelled.
-- Acceptance: demo mode (no key) shows all summaries labelled rule-based; with a key, summaries are labelled AI; removing the key returns to rule-based with no error.
+## R5 — Summaries: on-device AI + rule-based
+- Provider order: Chrome built-in AI (on-device, optional, user can switch it off) first; rule-based fallback always. No cloud AI, no API key, no network. One batched on-device call per refresh, title/URL/domain only.
+- AI coverage is a setting. Default: the top 20 ghosts by haunt score get AI summaries, the rest stay rule-based and labelled. Optional "summarize every tab": all tabs (up to 100) are summarised in sequential batches of 20, with already-summarised tabs skipped. If a batch fails, the remaining tabs stay rule-based.
+- Rule-based summaries must add information beyond the title already shown on the card: the kind of page (from domain/URL/title patterns), a count of other tabs on the same site, and a short action hint that depends on ghost type and haunt level. They never invent page content.
+- Every summary and the séance digest is labelled: `AI summary — Chrome on-device` or `Rule-based summary`.
+- Acceptance: with Chrome AI unavailable or switched off, every summary is labelled rule-based, is not just the title, and there is no error and no network call; with Chrome AI available, summaries are labelled on-device; switching it off returns to rule-based with no error.
 
 ## R6 — Haunting UI
 - Dark midnight palette, pumpkin + violet, ghost opacity = haunt score, flicker only on possessed (80+), intensity slider Calm/Spooky/Possessed, effects-off toggle, `prefers-reduced-motion` respected.
@@ -32,5 +37,5 @@
 - Acceptance: `npm run eval` prints 12 scored ghosts; `demo/index.html` opens in any browser and lists them.
 
 ## R8 — Privacy and permissions
-- Permissions are `tabs`, `storage`, `alarms`, `sidePanel` only. No page content is sent to AI by default. Content script is opt-in, disabled by default.
-- Acceptance: manifest lists only those four permissions; no `<all_urls>`; no network call in demo mode.
+- Permissions are `tabs`, `storage`, `alarms`, `sidePanel` only. No host permissions. No page content is sent to AI by default. Content script is opt-in, disabled by default.
+- Acceptance: manifest lists only those four permissions and no host permissions; no `<all_urls>`; the extension makes no network requests at all.

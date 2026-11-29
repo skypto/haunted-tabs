@@ -23,10 +23,10 @@ Per tab you can:
 
 The **Graveyard** (side panel) holds archived tabs and a **séance digest**: "You have 14 ghosts, 3 duplicates, oldest is X from 9 days ago."
 
-## AI — Gemini, BYOK, optional
-With your own Gemini API key (pasted in Settings, stored only in `chrome.storage.local`), Gemini writes the one-line summaries, groups similar tabs, and drafts the séance digest. Without a key, **demo mode** works fully with a built-in rule-based summariser — every summary is labelled **AI** or **Rule-based** in the UI.
+## AI — on-device, optional
+Summaries come from **Chrome built-in AI** when your Chrome supports it (on-device, free, no key, nothing leaves your computer), and from an informative **rule-based** summariser otherwise: the kind of page, how many other tabs share the site, and what to do about it. Every summary and the séance digest is labelled with its source, and the extension makes no network requests at all.
 
-By default only the tab title, URL and domain are sent to Gemini. Page content is never sent unless you explicitly opt in.
+Only the tab title, URL (without query string) and domain go to the on-device model. Page content is never read.
 
 ## Run it
 ```bash
@@ -44,7 +44,7 @@ npm run eval       # ghost scores on the demo data
 4. Click the Haunted Tabs icon. No login, no key needed — demo ghosts appear if you have few tabs open, or open `demo/index.html` in any browser for the standalone web demo.
 
 ## Tech
-WXT 0.20.x · React 19 · TypeScript · Tailwind CSS v4 · Vite · Vitest + fast-check · Gemini 2.5 Flash (BYOK) · `chrome.tabs` / `chrome.storage.local` / `chrome.alarms` — no backend server, no login.
+WXT 0.20.x · React 19 · TypeScript · Tailwind CSS v4 · Vite · Vitest + fast-check · Chrome built-in AI (on-device, optional) · `chrome.tabs` / `chrome.storage.local` / `chrome.alarms` — no backend server, no login.
 
 ## Permissions — minimum only
 `tabs`, `storage`, `alarms`, `sidePanel`. No `<all_urls>` host permission. The content script (optional page-haunting overlay) is off by default and opt-in only.
@@ -52,7 +52,7 @@ WXT 0.20.x · React 19 · TypeScript · Tailwind CSS v4 · Vite · Vitest + fast
 ## Project structure
 ```
 entrypoints/  background.ts, popup/, sidepanel/, content.ts (opt-in)
-src/lib/      ghosts.ts (scoring), ai.ts (Gemini + fallback), storage.ts, demo-data.ts
+src/lib/      ghosts.ts (scoring), ai.ts + ai/ (on-device AI), summary-rules.ts (rule-based), storage.ts, demo-data.ts
 src/components/  GhostCard, HauntMeter, GhostFilter
 src/styles/   haunted.css (tokens, fog, flicker, reduced-motion)
 .kiro/        steering, hooks, agents, specs, MCP settings

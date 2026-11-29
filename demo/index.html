@@ -30,18 +30,18 @@
     // from src/lib/ghosts.ts so this page needs no build step.
     // Run `npm run eval` to regenerate the numbers below from src/lib/demo-data.ts.
     const ghosts = [
-      { title: "Wikipedia — Teletext", domain: "en.wikipedia.org", type: "Specter — duplicate", score: 91, age: "8 days", summary: "Wikipedia — Teletext — en.wikipedia.org" },
-      { title: "Wikipedia — Teletext", domain: "en.wikipedia.org", type: "Specter — duplicate", score: 91, age: "8 days", summary: "Wikipedia — Teletext — en.wikipedia.org" },
-      { title: "Cheap flights Toronto → Lisbon, November", domain: "example-travel.test", type: "Specter — duplicate", score: 87, age: "6 days", summary: "Cheap flights Toronto → Lisbon, November — example-travel.test" },
-      { title: "Cheap flights Toronto → Lisbon, November", domain: "example-travel.test", type: "Specter — duplicate", score: 86, age: "6 days", summary: "Cheap flights Toronto → Lisbon, November — example-travel.test" },
-      { title: "Recipe: pumpkin soup", domain: "example-recipes.test", type: "Shade — pinned & forgotten", score: 83, age: "12 days", summary: "Recipe: pumpkin soup — example-recipes.test" },
-      { title: "YouTube — lofi beats to haunt to", domain: "youtube.com", type: "Poltergeist — noisy", score: 76, age: "4 days", summary: "YouTube — lofi beats to haunt to — youtube.com" },
-      { title: "How to prune roses — Gardener's World", domain: "gardenersworld.com", type: "Wraith", score: 75, age: "9 days", summary: "How to prune roses — Gardener's World — gardenersworld.com" },
-      { title: "Stack Overflow — WXT side panel not opening", domain: "stackoverflow.com", type: "Wraith", score: 55, age: "3 days", summary: "Stack Overflow — WXT side panel not opening — stackoverflow.com" },
-      { title: "MDN — chrome.tabs API", domain: "developer.mozilla.org", type: "Wraith", score: 47, age: "2 days", summary: "MDN — chrome.tabs API — developer.mozilla.org" },
-      { title: "Amazon — LED candles (pack of 12)", domain: "example-shop.test", type: "Wraith", score: 39, age: "30 hours", summary: "Amazon — LED candles (pack of 12) — example-shop.test" },
-      { title: "Devpost — Kiroween 2026", domain: "kiroween.devpost.com", type: "Wraith", score: 20, age: "5 hours", summary: "Devpost — Kiroween 2026 — kiroween.devpost.com" },
-      { title: "GitHub — kiroween 2026 rules", domain: "github.com", type: "Wraith", score: 18, age: "3 hours", summary: "GitHub — kiroween 2026 rules — github.com" },
+      { title: "Wikipedia — Teletext", domain: "en.wikipedia.org", type: "Specter — duplicate", score: 91, age: "8 days", summary: "Reference article — open 2 times. Keep one, close the rest." },
+      { title: "Wikipedia — Teletext", domain: "en.wikipedia.org", type: "Specter — duplicate", score: 91, age: "8 days", summary: "Reference article — open 2 times. Keep one, close the rest." },
+      { title: "Cheap flights Toronto → Lisbon, November", domain: "example-travel.test", type: "Specter — duplicate", score: 87, age: "6 days", summary: "Travel booking — open 2 times. Keep one, close the rest." },
+      { title: "Cheap flights Toronto → Lisbon, November", domain: "example-travel.test", type: "Specter — duplicate", score: 86, age: "6 days", summary: "Travel booking — open 2 times. Keep one, close the rest." },
+      { title: "Recipe: pumpkin soup", domain: "example-recipes.test", type: "Shade — pinned & forgotten", score: 83, age: "12 days", summary: "Recipe — pinned, untouched for 12 days. Still needed?" },
+      { title: "YouTube — lofi beats to haunt to", domain: "youtube.com", type: "Poltergeist — noisy", score: 76, age: "4 days", summary: "Video — making noise. Find it and pause or close it." },
+      { title: "How to prune roses — Gardener's World", domain: "gardenersworld.com", type: "Wraith", score: 75, age: "9 days", summary: "Guide — going stale. Resurrect it or archive it." },
+      { title: "Stack Overflow — WXT side panel not opening", domain: "stackoverflow.com", type: "Wraith", score: 55, age: "3 days", summary: "Q&A thread — going stale. Resurrect it or archive it." },
+      { title: "MDN — chrome.tabs API", domain: "developer.mozilla.org", type: "Wraith", score: 47, age: "2 days", summary: "Documentation — idle for a while. Check back soon." },
+      { title: "Amazon — LED candles (pack of 12)", domain: "example-shop.test", type: "Wraith", score: 39, age: "30 hours", summary: "Web page — idle for a while. Check back soon." },
+      { title: "Devpost — Kiroween 2026", domain: "kiroween.devpost.com", type: "Wraith", score: 20, age: "5 hours", summary: "Hackathon page — still fresh." },
+      { title: "GitHub — kiroween 2026 rules", domain: "github.com", type: "Wraith", score: 18, age: "3 hours", summary: "Code repo — still fresh." },
     ];
     document.getElementById('count').textContent = ghosts.length;
     document.getElementById('avg').textContent = Math.round(ghosts.reduce((s,g)=>s+g.score,0)/ghosts.length) + '/100';

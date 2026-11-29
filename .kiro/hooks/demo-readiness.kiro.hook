@@ -6,6 +6,6 @@
   "when": { "type": "userTriggered" },
   "then": {
     "type": "askAgent",
-    "prompt": "Verify demo mode: (1) npm run eval prints 12 demo ghosts with scores 0-100, (2) demo/index.html lists the same ghosts, (3) no file requires a Gemini key to render. If any check fails, fix it before committing — demo mode is a submission requirement, not a nice-to-have."
+    "prompt": "Verify demo mode: (1) npm run eval prints 12 demo ghosts with scores 0-100, (2) demo/index.html lists the same ghosts, (3) no file requires AI or a network to render. If any check fails, fix it before committing — demo mode is a submission requirement, not a nice-to-have."
   }
 }

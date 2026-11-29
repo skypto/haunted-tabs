@@ -2,19 +2,23 @@
 // Archive and undo live in chrome.storage.local; demo data is used when
 // chrome.storage is unavailable.
 import { useEffect, useState } from 'react';
+import { refreshDigest, type DigestInfo } from '../../src/lib/ai/refresh';
+import AiSettings from '../../src/components/AiSettings';
 import { buildDigest } from '../../src/lib/ai';
 import { loadGhosts } from '../../src/chrome/loadGhosts';
 import type { ArchiveEntry } from '../../src/lib/storage';
 export default function App() {
   const [archive, setArchive] = useState<ArchiveEntry[]>([]);
-  const [digest, setDigest] = useState('');
+  const [digest, setDigest] = useState<DigestInfo>({ text: '', source: 'rule-based' });
   const [isDemo, setIsDemo] = useState(false);
   const [undoCount, setUndoCount] = useState(0);
   async function refresh() {
     // Same source and scoring as the popup, so the digest numbers match it.
     const { ghosts, isDemo: demo } = await loadGhosts();
-    setDigest(buildDigest(ghosts));
+    // Rule-based digest first, then the AI-drafted one when a provider answers (never in demo mode).
+    setDigest({ text: buildDigest(ghosts), source: 'rule-based' });
     setIsDemo(demo);
+    if (!demo) setDigest(await refreshDigest(ghosts));
     if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       const { archive: a = [], undoStack = [] } = await chrome.storage.local.get(['archive', 'undoStack']);
       setArchive(a as ArchiveEntry[]);
@@ -26,7 +30,11 @@ export default function App() {
     void refresh();
     if (typeof chrome === 'undefined' || !chrome.storage?.onChanged) return;
     // The background rewrites ghostScores whenever tabs change; refresh the digest then.
-    const onChange = () => void refresh();
+    // Only react to data we display. Ignore our own cache/status writes (would loop).
+    const WATCHED = ['ghostScores', 'archive', 'undoStack', 'settings'];
+    const onChange = (changes: Record<string, unknown>) => {
+      if (WATCHED.some((k) => k in changes)) void refresh();
+    };
     chrome.storage.onChanged.addListener(onChange);
     return () => chrome.storage.onChanged.removeListener(onChange);
   }, []);
@@ -49,9 +57,13 @@ export default function App() {
       </header>
       <section className="hw-seance" aria-label="Séance digest">
         <h2>🔮 Séance digest</h2>
-        <p>{digest}</p>
-        <p className="hw-muted">{isDemo ? 'Demo mode — 12 sample ghosts. ' : ''}Rule-based digest. With a Gemini key, this is drafted by AI.</p>
+        <p>{digest.text}</p>
+        <p className="hw-muted">
+          {isDemo ? 'Demo mode — 12 sample ghosts. ' : ''}
+          {digest.source === 'ai' ? `✨ AI digest${digest.detail ? ` — ${digest.detail}` : ''}` : '📏 Rule-based digest'}
+        </p>
       </section>
+      <AiSettings />
       {undoCount > 0 && (
         <button className="hw-undo" onClick={() => void undoLast()}>
           Undo last exorcism ({undoCount} in the last 30s)

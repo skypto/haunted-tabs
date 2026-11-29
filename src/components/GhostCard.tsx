@@ -19,11 +19,13 @@ const TYPE_EMOJI: Record<GhostTab['type'], string> = {
 };
 
 export default function GhostCard({
-  ghost, summary, summarySource, onResurrect, onExorcise, onArchive,
+  ghost, summary, summarySource, sourceDetail, onResurrect, onExorcise, onArchive,
 }: {
   ghost: GhostTab;
   summary: string;
   summarySource: SummarySource;
+  /** "Chrome on-device" when summarySource is 'ai'. */
+  sourceDetail?: string;
   onResurrect: () => void;
   onExorcise: () => void;
   onArchive?: () => void;
@@ -43,7 +45,7 @@ export default function GhostCard({
           {TYPE_LABEL[ghost.type]} · {ghost.domain} · {Math.round(ghost.ageHours)}h old · haunt {ghost.score}/100
         </span>
         <span className="hw-ghost-summary">{summary}</span>
-        <span className="hw-summary-source">{summarySource === 'ai' ? '✨ AI summary' : '📏 Rule-based summary'}</span>
+        <span className="hw-summary-source">{summarySource === 'ai' ? `✨ AI summary${sourceDetail ? ` — ${sourceDetail}` : ''}` : '📏 Rule-based summary'}</span>
       </div>
       <div className="hw-ghost-actions">
         <button onClick={onResurrect} title="Focus this tab">Resurrect</button>

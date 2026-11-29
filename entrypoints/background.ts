@@ -4,6 +4,7 @@
 // No network calls here. No tab content is read. Only chrome.tabs metadata.
 import { defineBackground } from 'wxt/utils/define-background';
 import { scoreAll, toRawTabs } from '../src/chrome/loadGhosts';
+import { normalizeSettings } from '../src/lib/storage';
 
 export default defineBackground(() => {
 
@@ -25,19 +26,12 @@ function scheduleRescore(): void {
   rescoreTimer = setTimeout(() => void rescoreAll(), 500);
 }
 chrome.runtime.onInstalled.addListener(async () => {
-  // Only write defaults when missing, so an extension update never resets the user's settings.
+  // Only fill fields that are missing, so an update never resets the user's settings
+  // (also drops retired cloud-AI fields, including any saved API key).
   const { settings } = await chrome.storage.local.get('settings');
-  if (!settings) {
-    await chrome.storage.local.set({
-      settings: {
-        intensity: 'spooky',
-        effectsEnabled: true,
-        aiEnabled: true,
-        geminiModel: 'gemini-2.5-flash',
-        pageContentOptIn: false,
-      },
-    });
-  }
+  await chrome.storage.local.set({ settings: normalizeSettings(settings) });
+  // Cloud AI was removed: delete any API keys and AI caches left behind by earlier builds.
+  await chrome.storage.local.remove(['geminiApiKey', 'summaryCache', 'digestCache', 'aiStatus']);
   chrome.alarms.create(RESCORE_ALARM, { periodInMinutes: 15 });
   await rescoreAll();
 });

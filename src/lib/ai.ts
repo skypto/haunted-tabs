@@ -1,25 +1,28 @@
-// Haunted Tabs — AI summaries (Gemini BYOK) + rule-based fallback.
+// Haunted Tabs — summaries and digest: on-device AI entry points + rule-based fallback.
 // Rules:
-// - Never log the API key. Never store it except in chrome.storage.local.
-// - Default payload is title + URL + domain ONLY. Page content is never
-//   sent unless the user explicitly opts in (pageContentOptIn).
-// - Every summary is labelled 'ai' or 'rule-based' in the UI.
+// - No API keys and no network: AI is Chrome's on-device model only.
+// - Payload is title + URL (no query string) + domain ONLY. Page content is never read.
+// - Every summary is labelled with its source in the UI.
 import type { GhostTab } from './ghosts';
-
+import { ruleSummaryFor } from './summary-rules';
+import type { Settings } from './storage';
+import { generateAI, type Generator } from './ai/router';
+import type { AIProvider, GenerateError, GenerateResult } from './ai/types';
+import {
+  MAX_AI_TABS,
+  buildDigestRequest,
+  buildSummaryRequest,
+  cleanSummary,
+  parseLineSummaries,
+} from './ai/prompts';
 export type SummarySource = 'ai' | 'rule-based';
-
-const GEMINI_URL =
-  'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent';
-
-/** Rule-based fallback — works with no key, no network. */
-export function ruleSummary(title: string, url: string): string {
-  const domain = (() => {
-    try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
-  })();
-  const clean = (title || 'Untitled tab').trim().slice(0, 80);
-  return `${clean} — ${domain}`;
+/** One summary plus where it came from. `detail` is "Chrome on-device" for AI results. */
+export interface SummaryResult {
+  text: string;
+  source: SummarySource;
+  detail?: string;
+  provider?: AIProvider;
 }
-
 /** Group similar tabs by domain + first words of title. Pure, testable. */
 export function groupSimilar(ghosts: GhostTab[]): Map<string, GhostTab[]> {
   const groups = new Map<string, GhostTab[]>();
@@ -48,43 +51,42 @@ export function buildDigest(ghosts: GhostTab[]): string {
   );
 }
 
-export interface AiSettings {
-  apiKey: string | null;
-  model: string;
-  pageContentOptIn: boolean;
+function fromSuccess(r: Extract<GenerateResult, { ok: true }>, text: string): SummaryResult {
+  return { text, source: 'ai', detail: r.source, provider: r.provider };
 }
-
-/** One Gemini call for a batch of tab summaries. Returns null on any failure. */
-export async function geminiSummaries(
+/** Rule-based summary for one ghost. Pass the full list so same-site and duplicate counts work. */
+export function ruleResult(g: GhostTab, all: GhostTab[] = [g]): SummaryResult {
+  return { text: ruleSummaryFor(g, all), source: 'rule-based' };
+}
+/**
+ * One batched AI call for the top ghosts, mapped back to tab ids. Any tab the AI
+ * did not answer (or all of them, on failure) gets its rule-based summary and is labelled rule-based.
+ */
+export async function getSummaries(
   ghosts: GhostTab[],
-  settings: AiSettings,
-): Promise<Map<number, string> | null> {
-  if (!settings.apiKey) return null;
-  const lines = ghosts
-    .map((g) => `- [${g.id}] "${g.title}" (${g.url}) — ${g.type}, haunt ${g.score}`)
-    .join('\n');
-  const prompt =
-    'You summarise forgotten browser tabs. For each tab below, write ONE short line ' +
-    '(max 12 words), plain and useful, no spooky roleplay in the summary itself. ' +
-    'Return JSON: {"id": "summary"}.\n' + lines;
-  try {
-    const res = await fetch(GEMINI_URL.replace('{model}', settings.model), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': settings.apiKey,
-      },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
-    });
-    if (!res.ok) return null;
-    const data = await res.json() as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-    const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
-    const jsonText = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
-    const parsed = JSON.parse(jsonText) as Record<string, string>;
-    const out = new Map<number, string>();
-    for (const [k, v] of Object.entries(parsed)) out.set(Number(k), v);
-    return out;
-  } catch {
-    return null; // network / parse failure → caller falls back to rule-based
+  settings: Settings,
+  generate: Generator = generateAI,
+): Promise<{ summaries: Map<number, SummaryResult>; error: GenerateError | null }> {
+  const summaries = new Map<number, SummaryResult>(ghosts.map((g) => [g.id, ruleResult(g, ghosts)]));
+  const batch = ghosts.slice(0, MAX_AI_TABS);
+  if (!settings.aiEnabled || batch.length === 0) return { summaries, error: null };
+  const res = await generate(buildSummaryRequest(batch), { settings });
+  if (!res.ok) return { summaries, error: res };
+  for (const [i, text] of parseLineSummaries(res.text, batch.length)) {
+    summaries.set(batch[i].id, fromSuccess(res, text));
   }
+  return { summaries, error: null };
+}
+/** Séance digest: AI-drafted from the rule-based facts when a provider succeeds, else rule-based. */
+export async function getDigest(
+  ghosts: GhostTab[],
+  settings: Settings,
+  generate: Generator = generateAI,
+): Promise<{ text: string; source: SummarySource; detail?: string; error: GenerateError | null }> {
+  const facts = buildDigest(ghosts);
+  if (!settings.aiEnabled || ghosts.length === 0) return { text: facts, source: 'rule-based', error: null };
+  const res = await generate(buildDigestRequest(facts), { settings });
+  if (!res.ok) return { text: facts, source: 'rule-based', error: res };
+  const text = cleanSummary(res.text, 400) || facts; // digest is two sentences, not a one-liner
+  return { text, source: text === facts ? 'rule-based' : 'ai', detail: res.source, error: null };
 }

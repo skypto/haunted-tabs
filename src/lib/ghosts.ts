@@ -30,6 +30,26 @@ export function domainOf(url: string): string {
   }
 }
 
+const TRACKING_PARAM = /^(utm_.*|gclid|fbclid|msclkid|guccounter|mc_cid|mc_eid|igshid|_ga)$/i;
+/**
+ * Key for duplicate detection. Same page => same key: ignores #fragment, trailing slash,
+ * www., http vs https, host case, parameter order and tracking parameters. Other query
+ * parameters are kept, so different searches or videos stay different pages.
+ */
+export function duplicateKey(url: string): string {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return url.split('#')[0];
+    const params = [...u.searchParams.entries()]
+      .filter(([k]) => !TRACKING_PARAM.test(k))
+      .sort(([a, av], [b, bv]) => (a === b ? av.localeCompare(bv) : a.localeCompare(b)));
+    const query = params.map(([k, v]) => `${k}=${v}`).join('&');
+    const path = u.pathname.length > 1 ? u.pathname.replace(/\/+$/, '') : '';
+    return `${u.hostname.toLowerCase().replace(/^www\./, '')}${path}${query ? `?${query}` : ''}`;
+  } catch {
+    return url.split('#')[0];
+  }
+}
 function clampScore(n: number): number {
   return Math.max(0, Math.min(100, Math.round(n)));
 }
@@ -61,8 +81,8 @@ export function hauntLevelFor(score: number): GhostTab['hauntLevel'] {
 /** Score one tab against the full tab list (for duplicate detection). */
 export function scoreTab(input: RawTabInput, all: RawTabInput[], now = Date.now()): GhostTab {
   const ageHours = Math.max(0, (now - input.lastAccessed) / 3_600_000);
-  const urlKey = input.url.split('#')[0];
-  const dup = all.find((t) => t.id !== input.id && t.url.split('#')[0] === urlKey);
+  const urlKey = duplicateKey(input.url);
+  const dup = all.find((t) => t.id !== input.id && duplicateKey(t.url) === urlKey);
   const isDuplicate = Boolean(dup);
 
   let score = ageScore(ageHours);

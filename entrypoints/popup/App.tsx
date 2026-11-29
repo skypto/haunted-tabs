@@ -2,8 +2,9 @@
 // Works in the real extension (chrome.tabs) and falls back to demo data
 // when chrome.tabs is unavailable (web demo / preview).
 import { useEffect, useMemo, useState } from 'react';
-import type { GhostTab } from '../../src/lib/ghosts';
-import { ruleSummary } from '../../src/lib/ai';
+import { duplicateKey, type GhostTab } from '../../src/lib/ghosts';
+import { ruleResult, type SummaryResult } from '../../src/lib/ai';
+import { refreshSummaries } from '../../src/lib/ai/refresh';
 import { loadGhosts } from '../../src/chrome/loadGhosts';
 import GhostCard from '../../src/components/GhostCard';
 import HauntMeter from '../../src/components/HauntMeter';
@@ -15,6 +16,7 @@ export default function App() {
   const [undoNotice, setUndoNotice] = useState<string | null>(null);
   const [isDemo, setIsDemo] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [summaries, setSummaries] = useState<Map<number, SummaryResult>>(new Map());
   async function load() {
     try {
       const res = await loadGhosts();
@@ -25,6 +27,17 @@ export default function App() {
     }
   }
   useEffect(() => { void load(); }, []);
+  // After the first load, ask the AI provider once (cached, batched). Rule-based summaries
+  // show immediately; AI ones replace them when they arrive. Demo mode never calls AI.
+  useEffect(() => {
+    if (loading || isDemo) return;
+    let cancelled = false;
+    void refreshSummaries(ghosts, (m) => { if (!cancelled) setSummaries(m); })
+      .then((m) => { if (!cancelled) setSummaries(m); })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, isDemo]);
 
   const shown = useMemo(
     () => (filter === 'all' ? ghosts : ghosts.filter((g) => g.type === filter)),
@@ -40,11 +53,11 @@ export default function App() {
     const keep = new Map<string, GhostTab>();
     for (const g of ghosts) {
       if (g.type !== 'specter') continue;
-      const key = g.url.split('#')[0];
+      const key = duplicateKey(g.url);
       const cur = keep.get(key);
       if (!cur || g.lastAccessed > cur.lastAccessed) keep.set(key, g);
     }
-    return ghosts.filter((g) => g.type === 'specter' && keep.get(g.url.split('#')[0])?.id !== g.id);
+    return ghosts.filter((g) => g.type === 'specter' && keep.get(duplicateKey(g.url))?.id !== g.id);
   }, [ghosts]);
   async function resurrect(g: GhostTab) {
     if (typeof chrome !== 'undefined' && chrome.tabs?.update) {
@@ -105,8 +118,9 @@ export default function App() {
           <GhostCard
             key={`${g.id}-${g.url}`}
             ghost={g}
-            summary={ruleSummary(g.title, g.url)}
-            summarySource="rule-based"
+            summary={(summaries.get(g.id) ?? ruleResult(g, ghosts)).text}
+            summarySource={(summaries.get(g.id) ?? ruleResult(g, ghosts)).source}
+            sourceDetail={summaries.get(g.id)?.detail}
             onResurrect={() => void resurrect(g)}
             onExorcise={() => void exorcise(g)}
           />
@@ -115,6 +129,9 @@ export default function App() {
       <footer className="hw-footer">
         <button onClick={() => void openGraveyard()}>
           Open the Graveyard →
+        </button>{' '}
+        <button onClick={() => void openGraveyard()} title="AI settings live in the side panel">
+          ⚙ AI settings
         </button>
       </footer>
     </main>

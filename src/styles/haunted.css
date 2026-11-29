@@ -90,3 +90,14 @@
   * { animation-duration: 0.01ms !important; }
 }
 .hw-effects-off .hw-ghost-card .hw-ghost-emoji, .hw-effects-off .hw-ghost-card .hw-ghost-body { animation: none !important; opacity: 1 !important; }
+.hw-settings { background: var(--hw-surface); border: 1px solid var(--hw-border); border-radius: var(--hw-radius); padding: 8px 10px; margin: 10px 0; font-size: 12px; }
+.hw-settings summary { cursor: pointer; font-weight: 600; }
+.hw-settings .hw-row { display: block; margin: 8px 0; border: 0; padding: 0; }
+.hw-settings label { display: block; margin: 4px 0; }
+.hw-settings input[type="text"], .hw-settings input[type="password"] { display: block; width: 100%; box-sizing: border-box; margin: 2px 0 6px; padding: 5px 6px; background: var(--hw-ink); color: var(--hw-text); border: 1px solid var(--hw-border); border-radius: 6px; }
+.hw-settings button { background: var(--hw-surface-2); color: var(--hw-text); border: 1px solid var(--hw-border); border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; }
+.hw-settings button:disabled { opacity: 0.6; cursor: not-allowed; }
+.hw-error { color: var(--hw-red); margin: 6px 0; }
+.hw-tests { list-style: none; margin: 6px 0 0; padding: 0; }
+.hw-tests li { margin: 4px 0; }
+.hw-ok { color: var(--hw-green); }

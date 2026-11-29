@@ -3,7 +3,7 @@
   "name": "Run tests on save",
   "description": "Runs related tests after source edits",
   "version": "1",
-  "when": { "type": "fileEdit", "patterns": ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts"] },
+  "when": { "type": "fileEdited", "patterns": ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts"] },
   "then": {
     "type": "askAgent",
     "prompt": "A source file changed. Run the tests related to this file (or the full suite if unsure). If anything fails, fix the CODE (not the test) unless the test contradicts the spec in .kiro/specs. Report a one-line result."

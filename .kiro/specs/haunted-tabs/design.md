@@ -7,7 +7,7 @@ No backend. Extension only + static web demo.
 popup (React) ──► chrome.tabs.query ──► src/lib/ghosts.scoreTab ──► GhostCard list
 side panel ──► chrome.storage.local (archive, undoStack, settings) ──► Graveyard + digest
 background ──► chrome.alarms (15 min) ──► rescore ──► chrome.storage.local.ghostScores
-ai.ts ──► Gemini (BYOK, only if key set) ──► summaries; else ruleSummary()
+ai.ts ──► Chrome built-in AI (Prompt API, on-device, optional) ► rule-based summary (summary-rules.ts)
 demo/index.html ──► static list, pre-computed from demo-data (no build step)
 ```
 
@@ -24,7 +24,7 @@ interface GhostTab extends RawTabInput {
 }
 // src/lib/storage.ts
 interface ArchiveEntry { id: string; title: string; url: string; domain: string; summary: string; archivedAt: number; }
-interface Settings { intensity: 'calm' | 'spooky' | 'possessed'; effectsEnabled: boolean; aiEnabled: boolean; geminiModel: string; pageContentOptIn: boolean; }
+interface Settings { intensity: 'calm' | 'spooky' | 'possessed'; effectsEnabled: boolean; aiEnabled: boolean; aiAllTabs: boolean; pageContentOptIn: boolean; }
 ```
 
 ## Scoring (see src/lib/ghosts.ts)
@@ -33,9 +33,12 @@ interface Settings { intensity: 'calm' | 'spooky' | 'possessed'; effectsEnabled:
 ## AI contract (see src/lib/ai.ts)
 - Input: list of `{id, title, url, type, score}` only.
 - Output: JSON map `{id: one-line summary, max 12 words}`.
-- Model: `gemini-2.5-flash` (user-changeable in Settings).
-- Failure → `null` → caller uses `ruleSummary()` and labels it rule-based.
-- Digest: `buildDigest()` rule-based; with a key, Gemini may draft it from the same ghost list (same payload rule).
+- Chrome AI: plain numbered lines (`N. summary`), parsed line by line, no JSON. The prompt tells the model not to repeat the title or domain.
+- Coverage: `aiAllTabs` false (default) = one batch for the top 20; true = sequential batches of 20 over all tabs (max 100), results shown as each batch finishes, stop at the first failed batch.
+- Any Chrome AI failure (unsupported, unavailable, download needed, empty, error) falls back to the rule-based summary for those tabs.
+- Rule-based line: `<Kind> (+N more on this site) — <hint>`; kind from domain/URL/title patterns, hint from ghost type and haunt level.
+- Failure → caller uses the rule-based summary and labels it rule-based.
+- Digest: `buildDigest()` rule-based; when Chrome AI succeeds it may draft the digest from the same facts (same payload rule).
 
 ## UI states
 - Loading: "Summoning ghosts…" skeleton rows.
