@@ -41,7 +41,10 @@ npm run eval       # ghost scores on the demo data
 1. `npm run build`
 2. Open `chrome://extensions`, turn on **Developer mode**
 3. **Load unpacked** → select `.output/chrome-mv3/`
-4. Click the Haunted Tabs icon. No login, no key needed — demo ghosts appear if you have few tabs open, or open `demo/index.html` in any browser for the standalone web demo.
+4. Click the Haunted Tabs icon. The side panel opens on the **Ghosts** tab with your own open tabs. No login, no key needed.
+
+### Web demo (no install)
+Open **`demo/index.html`** in any browser (double-click; no server, no key, no network). It is the real side-panel UI running on 12 sample ghosts, so judges can try the tabs, Settings, Archive and the Séance without installing anything. It is generated from the same code as the extension: `npm run build:demo` rebuilds it, and `npm run check:demo` checks that every card and number matches `npm run eval`.
 
 ## Tech
 WXT 0.20.x · React 19 · TypeScript · Tailwind CSS v4 · Vite · Vitest + fast-check · Chrome built-in AI (on-device, optional) · `chrome.tabs` / `chrome.storage.local` / `chrome.alarms` — no backend server, no login.

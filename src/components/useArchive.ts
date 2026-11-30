@@ -8,10 +8,16 @@ export function useArchive(): { archive: ArchiveEntry[]; reload: () => Promise<v
   const reload = useCallback(async () => setArchive(await loadArchive()), []);
   useEffect(() => {
     void reload();
-    if (typeof chrome === 'undefined' || !chrome.storage?.onChanged) return;
+    // Web demo: the in-memory store announces changes with a page event instead of chrome.storage.onChanged.
+    const onPage = (e: Event) => { if ((e as CustomEvent<{ key: string }>).detail?.key === 'archive') void reload(); };
+    window.addEventListener('ht-storage', onPage);
     const onChange = (changes: Record<string, unknown>) => { if ('archive' in changes) void reload(); };
-    chrome.storage.onChanged.addListener(onChange);
-    return () => chrome.storage.onChanged.removeListener(onChange);
+    const hasChrome = typeof chrome !== 'undefined' && Boolean(chrome.storage?.onChanged);
+    if (hasChrome) chrome.storage.onChanged.addListener(onChange);
+    return () => {
+      window.removeEventListener('ht-storage', onPage);
+      if (hasChrome) chrome.storage.onChanged.removeListener(onChange);
+    };
   }, [reload]);
   return { archive, reload };
 }

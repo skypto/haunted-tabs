@@ -41,7 +41,8 @@ function score(t) {
   if (!t.title) s += 5;
   return { ...t, score: Math.max(0, Math.min(100, Math.round(s))), type: dup ? 'specter' : t.audible ? 'poltergeist' : t.pinned && t.ageH > 24 * 7 ? 'shade' : 'wraith' };
 }
-const scored = tabs.map(score).sort((a, b) => b.score - a.score);
+// Same tie-break as sortGhosts() in src/lib/ghosts.ts: score, then older first.
+const scored = tabs.map(score).sort((a, b) => b.score - a.score || b.ageH - a.ageH);
 console.log('Haunted Tabs — eval (12 demo ghosts)');
 for (const g of scored) console.log(`  ${String(g.score).padStart(3)}/100  ${g.type.padEnd(11)} ${Math.round(g.ageH)}h  ${g.title}`);
 const dupes = scored.filter((g) => g.type === 'specter').length;

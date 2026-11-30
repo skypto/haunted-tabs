@@ -56,6 +56,8 @@ export async function setStored(key: string, value: unknown): Promise<void> {
     return;
   }
   memory.set(key, value);
+  // No chrome.storage.onChanged outside the extension (the web demo): tell the page instead.
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('ht-storage', { detail: { key } }));
 }
 
 export async function getSettings(): Promise<Settings> {
