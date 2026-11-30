@@ -10,6 +10,7 @@ import HauntMeter from '../../src/components/HauntMeter';
 import TabBar from '../../src/components/TabBar';
 import ToastBar from '../../src/components/ToastBar';
 import HauntedView from '../../src/components/HauntedView';
+import { focusGhost } from '../../src/chrome/actions';
 import SeanceView from '../../src/components/SeanceView';
 import GraveyardView from '../../src/components/GraveyardView';
 import SettingsView from '../../src/components/SettingsView';
@@ -83,7 +84,7 @@ export default function App() {
             {tab === 'haunted' && (
               <HauntedView ghosts={g.ghosts} loading={g.loading} isDemo={g.isDemo} summaries={g.summaries} removeLocal={g.removeLocal} notify={notify} />
             )}
-            {tab === 'seance' && <SeanceView ghosts={g.ghosts} isDemo={g.isDemo} digest={digest} />}
+            {tab === 'seance' && <SeanceView ghosts={g.ghosts} isDemo={g.isDemo} digest={digest} onResurrect={(x) => void focusGhost(x)} />}
             {tab === 'graveyard' && <GraveyardView archive={archive} onRemoved={setRemoved} onReload={reload} notify={notify} />}
           </div>
         </>

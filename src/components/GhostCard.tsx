@@ -29,7 +29,7 @@ export default function GhostCard({
       // Raw value only; haunted.css decides whether it applies (Calm and effects-off force 1).
       style={{ ['--ghost-opacity-raw' as string]: ghostOpacity(ghost.score) }}
     >
-      <span className="hw-ghost-emoji"><GhostIcon type={ghost.type} level={ghost.hauntLevel} /></span>
+      <span className="hw-ghost-emoji"><GhostIcon type={ghost.type} level={ghost.hauntLevel} size={28} /></span>
       <div className="hw-ghost-main">
         <div className="hw-ghost-head">
           <strong className="hw-ghost-title" title={`${shownTitle}\n${ghost.url}`}>{shownTitle}</strong>

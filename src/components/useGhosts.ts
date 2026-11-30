@@ -18,6 +18,11 @@ export interface GhostsState {
   settingsTick: number;
 }
 
+/** Everything a card shows. Equal signatures mean the list looks the same. */
+function signature(ghosts: GhostTab[]): string {
+  return ghosts.map((g) => `${g.id}|${g.url}|${g.title}|${g.score}|${g.type}|${Math.round(g.ageHours)}`).join(';');
+}
+
 export function useGhosts(): GhostsState {
   const [ghosts, setGhosts] = useState<GhostTab[]>([]);
   const [isDemo, setIsDemo] = useState(false);
@@ -29,7 +34,9 @@ export function useGhosts(): GhostsState {
   const load = useCallback(async () => {
     try {
       const res = await loadGhosts();
-      setGhosts(res.ghosts);
+      // Keep the same array when nothing visible changed, so views and effects do not re-run
+      // on every background rescore (ages only move on the hour).
+      setGhosts((prev) => (signature(prev) === signature(res.ghosts) ? prev : res.ghosts));
       setIsDemo(res.isDemo);
     } finally {
       setLoading(false);

@@ -34,6 +34,10 @@ const TITLES = [
   'Docs — Quarterly planning notes', 'Weather', 'Maps', 'Photos', 'Translate', 'News',
 ];
 const server = createServer((req, res) => {
+  if (req.url?.startsWith('/churn')) { // a page whose title keeps changing (unread counter, timer)
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    return res.end('<!doctype html><meta charset="utf-8"><title>tick</title><script>setInterval(()=>{document.title="tick "+Date.now()},300)</script>');
+  }
   const m = /^\/p(\d+)\.html/.exec(req.url ?? '');
   const title = m ? TITLES[Number(m[1])] ?? 'Page' : req.url?.startsWith('/dup') ? 'Duplicate page' : 'Page';
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
@@ -120,6 +124,8 @@ check('only the selected tab is in the tab order', (await panel.ev(`[...document
 check('click Séance', (await click(panel, '[role=tab]', 'Séance')) === 'ok'); await sleep(500);
 let t = await text(panel);
 check('Séance shows stat tiles that match the Haunted tab', new RegExp(`Ghosts\\s*\\n?\\s*${TITLES.length}`).test(t));
+check('Séance is laid out in readable sections', ['At a glance', 'By type', 'By urgency', 'The reading', 'Oldest ghost', 'Suggested next steps'].every((h) => t.includes(h)));
+check('Séance has an Oldest ghost card with a Resurrect button', (await panel.ev(`!![...document.querySelectorAll('#hw-s-oldest ~ button')].find(b=>b.textContent.trim()==='Resurrect')`)) === true);
 await panel.shot('seance');
 check('Graveyard tab shows its empty state', (await click(panel, '[role=tab]', 'Graveyard')) === 'ok' && (await sleep(400), (await text(panel)).includes('Nothing buried yet')));
 await panel.shot('graveyard-empty');
@@ -146,6 +152,7 @@ check('focus returns to the gear', (await sleep(200), (await panel.ev(`document.
 await click(panel, '[role=tab]', 'Haunted'); await sleep(400);
 
 console.log('== Search and groups');
+check('chips are labelled "Type" and groups show their score band', (await panel.ev(`!!document.querySelector('.hw-filter-label') && /score \\d+–\\d+/.test(document.querySelector('.hw-group-head').textContent)`)) === true);
 await panel.ev(`(()=>{const i=document.querySelector('.hw-search input'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,'cartoon'); i.dispatchEvent(new Event('input',{bubbles:true}))})()`); await sleep(500);
 t = await text(panel);
 check('search filters the list and shows "N of 37"', /\d+ of 37 ghosts/.test(t) && (await panel.ev(`document.querySelectorAll('.hw-ghost-card').length`)) < 5);
@@ -204,11 +211,36 @@ check('exactly one copy remains', (await count(helper, '/dup.html')) === 1);
 check('one toast restores the whole group', /Banished 2 duplicates/.test(await text(panel)));
 await click(panel, '.hw-toast button', 'Undo'); await sleep(2000);
 check('Undo all restores both', (await count(helper, '/dup.html')) === 3);
-check('Banish button is hidden when nothing is left to banish', (await (async () => { await click(panel, '.hw-banish-all'); await sleep(200); await panel.ev(`[...document.querySelectorAll('.hw-confirm button')].find(b=>b.textContent.trim()==='Banish').click()`); await sleep(2200); return panel.ev(`!document.querySelector('.hw-banish-all')`); })()) === true);
+await waitFor(() => panel.ev(`!!document.querySelector('.hw-banish-all') && !document.querySelector('.hw-banish-all').disabled`)); // the restored tabs reach the panel a moment after the Undo
+await click(panel, '.hw-banish-all'); await sleep(300);
+await panel.ev(`[...document.querySelectorAll('.hw-confirm button')].find(b=>b.textContent.trim()==='Banish').click()`); await sleep(2500);
+check('Banish stays visible but disabled "(0)" when nothing is left to banish', (await panel.ev(`(()=>{const b=document.querySelector('.hw-banish-all'); return !!b && b.disabled && /\\(0\\)/.test(b.textContent)})()`)) === true);
 
 console.log('== 30-second undo window');
 await helper.ev(`chrome.storage.local.set({undoStack:[{url:'http://x.localhost/old',title:'old',closedAt:Date.now()-45000}]})`); await sleep(1500);
 check('a 45s-old entry is not offered and is dropped from storage', !/Exorcised "old"/.test(await text(panel)) && (await helper.ev(`chrome.storage.local.get('undoStack').then(o=>o.undoStack.length)`)) === 0);
+
+console.log('== AI path with a stubbed on-device model (headless Chrome has no model)');
+const AI_STUB = `(()=>{ const mk=()=>({ prompt: async (text)=>{ await new Promise(r=>setTimeout(r,150)); if(/séance digest/i.test(text)) return 'Stub digest: all quiet, nothing stirs.'; const n=(text.match(/^\\d+\\. title:/gm)||[]).length; return Array.from({length:n},(_,i)=>(i+1)+'. AI line '+(i+1)).join('\\n'); }, destroy(){} }); const stub={ availability: async()=>'available', create: async()=>mk() }; if (typeof LanguageModel!=='undefined') { LanguageModel.availability=stub.availability; LanguageModel.create=stub.create; } else { globalThis.LanguageModel=stub; } })()`;
+await helper.ev(`chrome.storage.local.remove(['summaryCache','digestCache','aiStatus'])`);
+await openPage(site('churn', '/churn.html'));
+const aiPanel = await openPage(`chrome-extension://${EXT}/sidepanel.html`, [400, 900]);
+await aiPanel.ev(AI_STUB); // patch the page's LanguageModel with a deterministic fake (headless Chrome has no model)
+// A settings change makes the open panel ask the (now fake) model again, exactly as it would after a setting change.
+await aiPanel.ev(`chrome.storage.local.get('settings').then(o=>chrome.storage.local.set({settings:{...o.settings,aiAllTabs:true}}))`);
+const gotAi = await waitFor(async () => (await text(aiPanel)).includes('AI summary — Chrome on-device'), 15000);
+check('cards show "AI summary — Chrome on-device" when the model answers', gotAi >= 0);
+await click(aiPanel, '[role=tab]', 'Séance');
+const gotDigest = await waitFor(async () => (await text(aiPanel)).includes('AI digest — Chrome on-device'), 10000);
+check('Séance shows the AI digest with its source label', gotDigest >= 0 && (await text(aiPanel)).includes('Stub digest: all quiet'));
+await sleep(3000); // let the churn tab settle into the facts first
+await aiPanel.ev(`window.__flips=0; new MutationObserver((ms)=>{window.__flips+=ms.length}).observe(document.querySelector('.hw-reading'),{childList:true,characterData:true,subtree:true})`);
+await sleep(8000); // the churn tab changes its title ~27 times; the background rescores and the list reloads
+const flips = await aiPanel.ev('window.__flips');
+check('the digest does not flicker while tabs keep changing in the background', flips === 0, `(${flips} changes in 8 s)`);
+check('and it is still the AI text with the AI label', (await text(aiPanel)).includes('AI digest — Chrome on-device'));
+await aiPanel.shot('seance-ai');
+await aiPanel.close();
 
 console.log('== Visual rules');
 await click(panel, '[role=tab]', 'Haunted'); await sleep(300);

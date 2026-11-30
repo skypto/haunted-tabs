@@ -66,7 +66,7 @@ export default function HauntedView({
           {searching && <button onClick={() => setQuery('')} aria-label="Clear search">Clear</button>}
         </div>
         <GhostFilter value={filter} onChange={setFilter} counts={counts} />
-        {banishable.length > 0 && (confirmBanish ? (
+        {(confirmBanish && banishable.length > 0 ? (
           <div className="hw-confirm" role="alertdialog" aria-label="Confirm banish">
             <p><strong>Banish {banishable.length} duplicate{banishable.length === 1 ? '' : 's'}?</strong></p>
             <p className="hw-muted">Closes the extra copies and keeps one of each page. Undo for 30s.</p>
@@ -74,7 +74,9 @@ export default function HauntedView({
             <button onClick={() => setConfirmBanish(false)}>Cancel</button>
           </div>
         ) : (
-          <button className="hw-banish-all" onClick={() => setConfirmBanish(true)}>Banish all duplicates ({banishable.length})</button>
+          <button className="hw-banish-all" disabled={banishable.length === 0} onClick={() => setConfirmBanish(true)} title={banishable.length === 0 ? 'No duplicate tabs right now' : 'Close the extra copies of duplicated pages (keeps one of each)'}>
+            Banish all duplicates ({banishable.length})
+          </button>
         ))}
         {searching && <p className="hw-muted hw-count" role="status">{visible.length} of {ghosts.length} ghosts</p>}
       </div>
@@ -93,7 +95,7 @@ export default function HauntedView({
             <h3 className="hw-group-head">
               <button aria-expanded={!collapsed} aria-controls={`hw-group-${gr.level}`} onClick={() => setOpen((o) => ({ ...o, [gr.level]: collapsed }))}>
                 <span className={`hw-group-dot hw-dot-${gr.level}`} aria-hidden="true" />
-                {gr.label} <span className="hw-muted">{gr.range}</span>
+                {gr.label} <span className="hw-muted">score {gr.range}</span>
                 <span className="hw-group-count">{gr.ghosts.length}</span>
                 <span className="hw-group-toggle">{collapsed ? `Show ${gr.ghosts.length}` : 'Hide'}</span>
               </button>

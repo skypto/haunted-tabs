@@ -15,6 +15,7 @@ export default function GhostFilter({
   const options: GhostFilterValue[] = ['all', ...TYPE_ORDER];
   return (
     <div className="hw-filter" role="group" aria-label="Filter ghosts by type">
+      <span className="hw-filter-label" aria-hidden="true">Type</span>
       {options.map((v) => (
         <button
           key={v}

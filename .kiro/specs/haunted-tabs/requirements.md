@@ -6,6 +6,8 @@
 - Each card shows: ghost icon, title (up to two lines, full title and URL on hover), type label in text, domain, age, haunt score 0–100 with its level word, one-line summary, summary source (AI / rule-based), and the actions Resurrect, Exorcise, Archive.
 - The list is grouped by haunt level (Possessed 80+, Haunted 55–79, Eerie 30–54, Calm 0–29) with a count per group; groups are collapsible and the Calm group starts collapsed when it has more than 8 cards and other groups exist (if every tab is calm the list stays open). Grouping never changes the order: the on-screen order equals the flat score-sorted order.
 - A search box filters by title, domain or summary and combines with the type filter. The filter row and the Banish button stay pinned while scrolling.
+- The two classifications are labelled: the chips are **Type** (what kind of ghost: Wraith, Specter, Poltergeist, Shade) and the groups are **score bands** (how urgent: Possessed, Haunted, Eerie, Calm, each showing its score range).
+- "Banish all duplicates (N)" is always visible. It is disabled, with a muted dashed style and a hint, when N is 0, so the user can always see that the feature exists.
 - Acceptance: with 12 demo tabs, the Haunted tab shows 12 cards, highest-scored first.
 - Chrome-internal pages are not ghosts and are excluded from counts, digest, and scores.
 
@@ -25,7 +27,8 @@
 - Acceptance: removing an archive entry needs a confirmation, deletes only that entry, and Undo within 10s restores it; each action works in the loaded extension; an archived tab appears in the Graveyard as "Archived (1)" and its tab closes; an exorcised tab, or a whole banished group, can be restored from the Graveyard undo button within 30s; Resurrect from the Graveyard opens a new tab (or focuses the already-open one) and the entry remains.
 
 ## R4 — Séance and Graveyard (side panel tabs)
-- **Séance** shows the digest with stat tiles (ghosts, average haunt, duplicates, oldest age) and a by-type breakdown, computed from the same data as the Haunted tab, plus the AI-drafted or rule-based digest text with its source label.
+- **Séance** is laid out as readable sections, not one compressed block: At a glance (stat tiles), By type, By urgency (score bands), The reading (the AI-drafted or rule-based digest text in comfortable type, with its source label), Oldest ghost (title, site, age, score, with Resurrect) and Suggested next steps (derived from the same counts). All numbers come from the same data as the Haunted tab.
+- The digest text is stable: it changes only when its facts change, and never flips between AI and rule-based while the tab list refreshes in the background.
 - **Graveyard** shows archived tabs (Resurrect / Remove) and is labelled with its count. Every tab has a designed empty state.
 - Acceptance: archiving a tab makes it appear in the Graveyard as "Archived (1)"; the Séance numbers match the Haunted tab.
 

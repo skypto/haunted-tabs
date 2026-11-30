@@ -28,6 +28,7 @@ html, body { margin: 0; background: var(--hw-ink); }
 .hw-search input { flex: 1; min-width: 0; padding: 6px 8px; background: var(--hw-surface); color: var(--hw-text); border: 1px solid var(--hw-border); border-radius: 8px; font: var(--hw-fs-md) var(--hw-font); }
 .hw-search input::placeholder { color: var(--hw-muted); }
 .hw-banish-all { margin: 0; }
+.hw-filter-label { align-self: center; padding-right: 2px; color: var(--hw-muted); font-size: 11px; }
 .hw-count { margin: 0; }
 
 /* groups by haunt level */
@@ -65,14 +66,31 @@ html, body { margin: 0; background: var(--hw-ink); }
 .hw-levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .hw-levels .hw-group-dot { margin-right: 6px; }
 
-/* Séance */
-.hw-seance h2 { margin: 0 0 var(--hw-space-2); font-size: 15px; }
+/* Séance: readable sections */
 .hw-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--hw-space-2); margin: 0 0 var(--hw-space-3); }
 .hw-tile { background: var(--hw-surface-2); border: 1px solid var(--hw-border); border-radius: 8px; padding: var(--hw-space-2); }
 .hw-tile dt { color: var(--hw-muted); font-size: 11px; }
 .hw-tile dd { margin: 0; font-size: 20px; font-weight: 700; }
-.hw-types { list-style: none; margin: 0 0 var(--hw-space-3); padding: 0; display: flex; flex-wrap: wrap; gap: 6px var(--hw-space-3); font-size: var(--hw-fs-sm); }
-.hw-types li { display: inline-flex; align-items: center; gap: 4px; }
+.hw-seance-page { padding-top: var(--hw-space-2); }
+.hw-seance-title { margin: var(--hw-space-2) 0 var(--hw-space-1); font-size: 17px; font-family: var(--hw-font-display); }
+.hw-seance-card { background: var(--hw-surface); border: 1px solid var(--hw-border); border-radius: var(--hw-radius); padding: var(--hw-space-3) var(--hw-space-4); margin: var(--hw-space-3) 0; }
+.hw-seance-card h3 { margin: 0 0 var(--hw-space-2); font-size: 14px; color: var(--hw-orange); }
+.hw-seance-card .hw-tiles { margin: 0; }
+.hw-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hw-rows li { display: grid; grid-template-columns: 22px minmax(110px, auto) 1fr 30px; align-items: center; gap: var(--hw-space-2); font-size: var(--hw-fs-md); }
+.hw-rows b { text-align: right; }
+.hw-bar { height: 8px; border-radius: 4px; background: var(--hw-surface-2); overflow: hidden; display: block; }
+.hw-bar-fill { display: block; height: 100%; background: var(--hw-violet); border-radius: 4px; }
+.hw-bar-fill.hw-dot-calm { background: var(--hw-green); }
+.hw-bar-fill.hw-dot-eerie { background: var(--hw-amber); }
+.hw-bar-fill.hw-dot-haunted { background: var(--hw-orange); }
+.hw-bar-fill.hw-dot-possessed { background: var(--hw-red); }
+.hw-rows .hw-group-dot { margin: 0 6px; }
+.hw-reading { border-color: var(--hw-violet); }
+.hw-digest-text { margin: 0 0 var(--hw-space-2); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.hw-digest-source { margin: 0; }
+.hw-oldest-title { margin: 0 0 4px; font-weight: 700; font-size: var(--hw-fs-md); line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.hw-steps { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: var(--hw-fs-md); line-height: 1.45; }
 
 /* Graveyard */
 .hw-section-title { margin: var(--hw-space-3) 0 var(--hw-space-2); font-size: 15px; }

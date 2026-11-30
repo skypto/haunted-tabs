@@ -58,11 +58,11 @@
 .hw-ghost-card {
   --ghost-opacity: var(--ghost-opacity-raw, 1);
   position: relative;
-  display: flex; gap: 10px; align-items: flex-start;
+  display: flex; gap: 8px; align-items: flex-start;
   /* The card fill blends toward the ink background as the ghost fades; text stays AA. */
   background: color-mix(in srgb, var(--hw-surface) calc(var(--ghost-opacity) * 100%), var(--hw-ink));
   border: 1px solid var(--hw-border); border-radius: var(--hw-radius);
-  padding: 10px var(--hw-space-3) 10px 10px; margin: var(--hw-space-2) 0;
+  padding: 10px 8px 10px 10px; margin: var(--hw-space-2) 0;
 }
 [data-intensity="calm"] .hw-ghost-card, [data-effects="off"] .hw-ghost-card { --ghost-opacity: 1; }
 .hw-ghost-card.hw-possessed { border-color: var(--hw-red); }
