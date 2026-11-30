@@ -90,7 +90,7 @@ export default function App() {
               <GhostsView ghosts={g.ghosts} loading={g.loading} isDemo={g.isDemo} summaries={g.summaries} removeLocal={g.removeLocal} notify={notify}
                 filter={panel.state.filter} setFilter={(filter) => panel.update({ filter })} open={panel.state.open} setOpen={(open) => panel.update({ open })} />
             )}
-            {tab === 'seance' && <SeanceView ghosts={g.ghosts} isDemo={g.isDemo} digest={digest} onResurrect={(x) => void focusGhost(x)} />}
+            {tab === 'seance' && <SeanceView ghosts={g.ghosts} isDemo={g.isDemo} digest={digest} onResurrect={(x) => { if (g.isDemo) notify(`Demo mode: this would switch to "${x.title}".`); else void focusGhost(x); }} />}
             {tab === 'graveyard' && <GraveyardView archive={archive} onRemoved={setRemoved} onReload={reload} notify={notify} />}
           </div>
         </>

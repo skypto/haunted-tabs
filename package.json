@@ -2,7 +2,7 @@
   "name": "haunted-tabs",
   "private": true,
   "version": "0.1.0",
-  "description": "Haunted Tabs — neglected tabs come back as ghosts. Kiroween 2026, Costume Contest.",
+  "description": "Haunted Tabs \u2014 neglected tabs come back as ghosts. Kiroween 2026, Costume Contest.",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -17,7 +17,9 @@
     "typecheck": "tsc --noEmit",
     "eval": "node scripts/eval.mjs",
     "e2e": "node scripts/e2e-chrome.mjs",
-    "seed": "node scripts/seed-demo.mjs"
+    "seed": "node scripts/seed-demo.mjs",
+    "build:demo": "vite build --config vite.demo.config.ts",
+    "check:demo": "node scripts/check-demo.mjs"
   },
   "dependencies": {
     "react": "19.2.0",

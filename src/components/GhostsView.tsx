@@ -114,7 +114,7 @@ export default function GhostsView({
                       summary={s.text}
                       summarySource={s.source}
                       sourceDetail={s.detail}
-                      onResurrect={() => void focusGhost(g)}
+                      onResurrect={() => { if (isDemo) notify(`Demo mode: this would switch to "${g.title}".`); else void focusGhost(g); }}
                       onExorcise={() => void exorcise(g)}
                       onArchive={() => void archive(g)}
                     />

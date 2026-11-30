@@ -32,7 +32,7 @@
 - [ ] 6.3 Banish All Duplicates: one confirmation, keeps one copy per duplicateKey, one undo restores the group.
 
 ## Phase 7 — Demo + tests + packaging (Nov 28–Dec 1) — prompts 07–09
-- [ ] 7.1 `demo/index.html` lists the 12 demo ghosts; numbers match `npm run eval`.
+- [ ] 7.1 `demo/index.html` is the real side-panel UI (built with `npm run build:demo`, opens from `file://`); numbers match `npm run eval` (`npm run check:demo`).
 - [ ] 7.2 `npm test`, `npm run typecheck`, `npm run build` all green.
 - [ ] 7.3 Load unpacked from `.output/chrome-mv3/`, manual acceptance per testing.md.
 - [ ] 7.4 **Dec 1, 12:00 PM PT CHECKPOINT:** popup + scoring + exorcise/resurrect + demo mode working. If not, cut AI polish and ship rule-based only.
