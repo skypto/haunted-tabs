@@ -2,6 +2,7 @@
 // Works in the real extension (chrome.tabs) and falls back to demo data
 // when chrome.tabs is unavailable (web demo / preview).
 import { useEffect, useMemo, useState } from 'react';
+import { archiveGhost } from '../../src/chrome/archive';
 import { duplicateKey, type GhostTab } from '../../src/lib/ghosts';
 import { ruleResult, type SummaryResult } from '../../src/lib/ai';
 import { refreshSummaries } from '../../src/lib/ai/refresh';
@@ -16,6 +17,7 @@ export default function App() {
   const [ghosts, setGhosts] = useState<GhostTab[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
   const [undoNotice, setUndoNotice] = useState<string | null>(null);
+  const [confirmBanish, setConfirmBanish] = useState(false);
   const [isDemo, setIsDemo] = useState(false);
   const [loading, setLoading] = useState(true);
   const haunt = useHaunt();
@@ -69,17 +71,30 @@ export default function App() {
     }
   }
 
-  async function exorcise(g: GhostTab) {
+  function notify(text: string) {
+    setUndoNotice(text);
+    window.setTimeout(() => setUndoNotice(null), 5000);
+  }
+  /** Records the undo entry first, then closes the tab. `batchId` groups a banish so one Undo restores all. */
+  async function closeWithUndo(g: GhostTab, batchId?: string) {
     if (typeof chrome !== 'undefined' && chrome.tabs?.remove) {
       await chrome.runtime.sendMessage({
         type: 'HT_RECORD_CLOSED',
-        entry: { url: g.url, title: g.title, closedAt: Date.now() },
+        entry: { url: g.url, title: g.title, closedAt: Date.now(), ...(batchId ? { batchId } : {}) },
       });
       await chrome.tabs.remove(g.id);
     }
     setGhosts((prev) => prev.filter((x) => x.id !== g.id));
-    setUndoNotice(`Exorcised "${g.title}". Undo available for 30s in the Graveyard.`);
-    window.setTimeout(() => setUndoNotice(null), 5000);
+  }
+  async function exorcise(g: GhostTab) {
+    await closeWithUndo(g);
+    notify(`Exorcised "${g.title}". Undo available for 30s in the Graveyard.`);
+  }
+  /** Saves to the Graveyard first, then closes the tab. */
+  async function archive(g: GhostTab, summary: string) {
+    await archiveGhost(g, summary);
+    setGhosts((prev) => prev.filter((x) => x.id !== g.id));
+    notify(`Archived "${g.title}". It now rests in the Graveyard.`);
   }
 
   async function openGraveyard() {
@@ -93,7 +108,11 @@ export default function App() {
     }
   }
   async function banishDuplicates() {
-    for (const g of banishable) await exorcise(g);
+    setConfirmBanish(false);
+    const batchId = String(Date.now());
+    const count = banishable.length;
+    for (const g of banishable) await closeWithUndo(g, batchId);
+    notify(`Banished ${count} duplicate${count === 1 ? '' : 's'}. One Undo in the Graveyard restores them (30s).`);
   }
 
   return (
@@ -114,9 +133,18 @@ export default function App() {
         poltergeist: ghosts.filter((g) => g.type === 'poltergeist').length,
         shade: ghosts.filter((g) => g.type === 'shade').length,
       }} />
-      <button className="hw-banish-all" onClick={() => void banishDuplicates()}>
-        Banish all duplicates ({banishable.length})
-      </button>
+      {confirmBanish ? (
+        <div className="hw-confirm" role="alertdialog" aria-label="Confirm banish">
+          <p><strong>Banish {banishable.length} duplicate{banishable.length === 1 ? '' : 's'}?</strong></p>
+          <p className="hw-muted">Closes the extra copies and keeps one of each page. Undo for 30s in the Graveyard.</p>
+          <button onClick={() => void banishDuplicates()}>Banish</button>{' '}
+          <button onClick={() => setConfirmBanish(false)}>Cancel</button>
+        </div>
+      ) : (
+        <button className="hw-banish-all" disabled={banishable.length === 0} onClick={() => setConfirmBanish(true)}>
+          Banish all duplicates ({banishable.length})
+        </button>
+      )}
       <section aria-label="Ghost tabs">
         {!loading && shown.length === 0 && <p className="hw-empty">No ghosts. The house is quiet… for now.</p>}
         {shown.map((g) => (
@@ -128,6 +156,7 @@ export default function App() {
             sourceDetail={summaries.get(g.id)?.detail}
             onResurrect={() => void resurrect(g)}
             onExorcise={() => void exorcise(g)}
+            onArchive={() => void archive(g, (summaries.get(g.id) ?? ruleResult(g, ghosts)).text)}
           />
         ))}
       </section>

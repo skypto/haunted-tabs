@@ -92,13 +92,20 @@
 [data-effects="on"]:not([data-intensity="calm"]) .hw-ghost-card.hw-possessed::before { opacity: 1; }
 
 /* ---- buttons: always full opacity ---- */
-.hw-ghost-actions button, .hw-banish-all, .hw-undo, .hw-filter button, .hw-footer button {
+.hw-ghost-actions button, .hw-banish-all, .hw-undo, .hw-filter button, .hw-footer button, .hw-confirm button, .hw-resurrect {
   background: var(--hw-surface-2); color: var(--hw-text);
   border: 1px solid var(--hw-border); border-radius: 8px;
   padding: 5px 8px; font-size: 12px; cursor: pointer;
 }
 .hw-ghost-actions button:hover, .hw-banish-all:hover, .hw-footer button:hover { border-color: var(--hw-orange); }
 .hw-banish-all { width: 100%; margin: 6px 0; color: var(--hw-orange); }
+/* Disabled buttons change colour and border, never opacity. */
+.hw-banish-all:disabled { color: var(--hw-muted); border-style: dashed; cursor: not-allowed; }
+.hw-confirm { background: var(--hw-surface-2); border: 1px solid var(--hw-orange); border-radius: 8px; padding: 8px; margin: 6px 0; font-size: 12px; }
+.hw-confirm p { margin: 0 0 6px; }
+.hw-undo { width: 100%; margin: 8px 0; }
+.hw-resurrect { margin-top: 4px; }
+.hw-archive-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .hw-filter { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
 .hw-filter-active { background: var(--hw-orange) !important; color: #1a0b00 !important; border-color: var(--hw-orange) !important; }
 

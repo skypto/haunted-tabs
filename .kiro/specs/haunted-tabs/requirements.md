@@ -15,7 +15,11 @@
 
 ## R3 — Actions
 - Resurrect focuses the tab. Exorcise closes it and offers undo for 30s. Archive saves title+URL+summary to the Graveyard and closes the tab. Banish All Duplicates closes all Specters (with undo).
-- Acceptance: each action works in the loaded extension; exorcised tab can be restored from the Graveyard undo button within 30s.
+- Archive saves `{id, title, url, domain, summary, archivedAt}` (the summary shown on the card) to `chrome.storage.local` `archive` BEFORE closing the tab. Archived entries are only ever removed by an explicit user action; Resurrect from the Graveyard opens the URL in a new tab and keeps the entry, unless the same page (same `duplicateKey`) is already open: then it focuses that tab and opens nothing, so repeated clicks never create duplicate tabs.
+- Each Graveyard entry has a Remove button. It asks "Remove this entry?" first, removes only that one entry, and offers a 10-second Undo that puts it back. There is no "clear all".
+- Banish All Duplicates keeps one copy per `duplicateKey` (the most recently used), asks one confirmation ("Banish N duplicates?"), records one undo entry per closed tab, and a single Undo restores the whole banish group.
+- Undo entries older than 30s can never be restored and are dropped.
+- Acceptance: removing an archive entry needs a confirmation, deletes only that entry, and Undo within 10s restores it; each action works in the loaded extension; an archived tab appears in the Graveyard as "Archived (1)" and its tab closes; an exorcised tab, or a whole banished group, can be restored from the Graveyard undo button within 30s; Resurrect from the Graveyard opens a new tab (or focuses the already-open one) and the entry remains.
 
 ## R4 — Graveyard (side panel)
 - Shows archived tabs and a séance digest: ghost count, duplicate count, oldest tab, average haunt.

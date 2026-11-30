@@ -26,9 +26,10 @@
 - [ ] 5.3 Content script stays opt-in / disabled by default; Settings says page haunting is off.
 
 ## Phase 6 — Archive + undo (Nov 28) — prompt 06
-- [ ] 6.1 Archive saves to `chrome.storage.local` and closes the tab.
+- [ ] 6.1 Archive saves to `chrome.storage.local` (before closing) and closes the tab; Graveyard lists it; Resurrect opens it and keeps the entry.
 - [ ] 6.2 Exorcise records undo entry; Graveyard undo restores within 30s.
-- [ ] 6.3 Banish All Duplicates closes Specters with undo.
+- [ ] 6.2b Remove an archive entry: per-entry button, confirmation, one entry only, 10s undo.
+- [ ] 6.3 Banish All Duplicates: one confirmation, keeps one copy per duplicateKey, one undo restores the group.
 
 ## Phase 7 — Demo + tests + packaging (Nov 28–Dec 1) — prompts 07–09
 - [ ] 7.1 `demo/index.html` lists the 12 demo ghosts; numbers match `npm run eval`.

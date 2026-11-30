@@ -5,13 +5,11 @@
 import { defineBackground } from 'wxt/utils/define-background';
 import { scoreAll, toRawTabs } from '../src/chrome/loadGhosts';
 import { normalizeSettings } from '../src/lib/storage';
+import { freshEntries, type ClosedEntry } from '../src/lib/undo';
 
 export default defineBackground(() => {
 
 const RESCORE_ALARM = 'haunted-tabs-rescore';
-const UNDO_TTL_MS = 30_000;
-
-type ClosedEntry = { url: string; title: string; closedAt: number };
 
 async function rescoreAll(): Promise<void> {
   const tabs = await chrome.tabs.query({});
@@ -60,9 +58,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === 'HT_RECORD_CLOSED') {
     void (async () => {
       const { undoStack = [] } = await chrome.storage.local.get('undoStack');
-      const stack = [...(undoStack as ClosedEntry[]), msg.entry as ClosedEntry].filter(
-        (e) => Date.now() - e.closedAt < UNDO_TTL_MS,
-      );
+      const stack = freshEntries([...(undoStack as ClosedEntry[]), msg.entry as ClosedEntry], Date.now());
       await chrome.storage.local.set({ undoStack: stack });
       sendResponse({ ok: true });
     })();
