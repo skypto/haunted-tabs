@@ -226,6 +226,8 @@ await helper.ev(`chrome.storage.local.remove(['summaryCache','digestCache','aiSt
 await openPage(site('churn', '/churn.html'));
 const aiPanel = await openPage(`chrome-extension://${EXT}/sidepanel.html`, [400, 900]);
 await aiPanel.ev(AI_STUB); // patch the page's LanguageModel with a deterministic fake (headless Chrome has no model)
+// The page's first attempt (before the fake existed) recorded a failure; clear it so the digest does not wait out its 60 s retry pause.
+await aiPanel.ev(`chrome.storage.local.remove(['aiStatus','summaryCache','digestCache'])`);
 // A settings change makes the open panel ask the (now fake) model again, exactly as it would after a setting change.
 await aiPanel.ev(`chrome.storage.local.get('settings').then(o=>chrome.storage.local.set({settings:{...o.settings,aiAllTabs:true}}))`);
 const gotAi = await waitFor(async () => (await text(aiPanel)).includes('AI summary — Chrome on-device'), 15000);
