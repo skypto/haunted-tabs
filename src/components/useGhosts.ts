@@ -50,8 +50,9 @@ export function useGhosts(): GhostsState {
     return () => { chrome.storage.onChanged.removeListener(onChange); window.clearTimeout(reloadTimer.current); };
   }, [load]);
 
-  // Re-ask the model only when the set of tabs (or a setting) really changed.
-  const key = useMemo(() => ghosts.map((g) => `${g.id}|${g.url}|${g.title}`).join(';'), [ghosts]);
+  // Re-ask the model only when tabs are added, removed or navigate (or a setting changes).
+  // Title-only changes (an unread counter, a meeting timer) must not wake the model again and again.
+  const key = useMemo(() => ghosts.map((g) => `${g.id}|${g.url}`).join(';'), [ghosts]);
   useEffect(() => {
     if (loading || isDemo) return;
     let cancelled = false;
@@ -59,7 +60,7 @@ export function useGhosts(): GhostsState {
       void refreshSummaries(ghosts, (m) => { if (!cancelled) setSummaries(m); })
         .then((m) => { if (!cancelled) setSummaries(m); })
         .catch(() => undefined);
-    }, 700);
+    }, 1500);
     return () => { cancelled = true; window.clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, isDemo, key, settingsTick]);
