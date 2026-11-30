@@ -1,4 +1,4 @@
-// AI settings: on/off switch, Chrome AI status + download, Test connection.
+// Summaries settings: Local AI vs rule-based, coverage, Chrome AI status + download, Test connection.
 // AI is on-device only (Chrome built-in AI). There are no keys and no network.
 import { useEffect, useState } from 'react';
 import { getSettings, saveSettings, type Settings } from '../lib/storage';
@@ -33,7 +33,7 @@ export default function AiSettings() {
     await clearAiCache();
   }
   async function setCoverage(aiAllTabs: boolean) {
-    // Cached summaries stay valid; the next popup open just covers more (or fewer) tabs.
+    // Cached summaries stay valid; the list refreshes and covers more (or fewer) tabs.
     setS(await saveSettings({ aiAllTabs }));
   }
   async function download() {
@@ -59,15 +59,21 @@ export default function AiSettings() {
 
   if (!s) return null;
   return (
-    <details className="hw-settings">
-      <summary>⚙ AI settings</summary>
-      <label className="hw-row">
-        <input type="checkbox" checked={s.aiEnabled} onChange={(e) => void toggle(e.target.checked)} />
-        {' '}Use Chrome built-in AI for summaries (free, on-device)
-      </label>
+    <div className="hw-settings-block">
+      <fieldset className="hw-row" aria-label="Summaries">
+        <legend>Summary method</legend>
+        <label>
+          <input type="radio" name="summaries" checked={s.aiEnabled} onChange={() => void toggle(true)} />
+          {' '}Local AI — Chrome built-in (free, on-device)
+        </label>
+        <label>
+          <input type="radio" name="summaries" checked={!s.aiEnabled} onChange={() => void toggle(false)} />
+          {' '}Rule-based only (no AI)
+        </label>
+      </fieldset>
       <label className="hw-row">
         <input type="checkbox" checked={s.aiAllTabs} disabled={!s.aiEnabled} onChange={(e) => void setCoverage(e.target.checked)} />
-        {' '}Summarize every tab, not just the top 20 (runs extra on-device batches of 20, up to 100 tabs; applies next time you open the popup)
+        {' '}Summarize every tab, not just the top 20 (extra on-device batches of 20, up to 100 tabs)
       </label>
       <p className="hw-row">
         Chrome AI status: <strong>{BADGE[avail]}</strong>
@@ -90,6 +96,6 @@ export default function AiSettings() {
         computer, and there are no keys. With AI off or unavailable, summaries are rule-based.
       </p>
       {note && <p role="status" className="hw-muted">{note}</p>}
-    </details>
+    </div>
   );
 }

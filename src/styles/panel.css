@@ -1,0 +1,81 @@
+/* Haunted Tabs — side panel shell: header row, tabs, sticky toolbar, groups, toast bar, Settings,
+   Séance, Graveyard. Card, fog, flicker and the reduced-motion rules live in haunted.css.
+   Rule kept: no opacity, filter or pointer-events tricks on anything clickable. */
+html, body { margin: 0; background: var(--hw-ink); }
+#root { height: 100vh; }
+.hw-shell { height: 100%; max-width: 640px; margin: 0 auto; padding: 0 var(--hw-space-2); display: flex; flex-direction: column; min-height: 0; }
+
+/* header: one row + a stat strip */
+.hw-header { flex: none; margin-top: var(--hw-space-2); padding: var(--hw-space-2) var(--hw-space-3); }
+.hw-header-row { display: flex; align-items: center; justify-content: space-between; gap: var(--hw-space-2); }
+.hw-gear { width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.hw-gear[aria-pressed="true"] { border-color: var(--hw-orange); color: var(--hw-orange); }
+.hw-stats { display: flex; align-items: center; gap: var(--hw-space-3); margin-top: var(--hw-space-2); font-size: var(--hw-fs-sm); color: var(--hw-muted); }
+.hw-stats .hw-meter { flex: 1; font-size: var(--hw-fs-sm); color: var(--hw-text); }
+.hw-stats .hw-meter-track { height: 6px; margin-top: 2px; }
+
+/* tabs */
+.hw-tabs { flex: none; display: flex; gap: var(--hw-space-1); border-bottom: 1px solid var(--hw-border); margin-top: var(--hw-space-2); }
+.hw-tab { flex: 1; min-height: 36px; padding: var(--hw-space-2) var(--hw-space-1); background: transparent; color: var(--hw-muted); border: 0; border-bottom: 3px solid transparent; font: 600 var(--hw-fs-md) var(--hw-font); cursor: pointer; }
+.hw-tab:hover { color: var(--hw-text); }
+.hw-tab-active { color: var(--hw-text); border-bottom-color: var(--hw-orange); }
+.hw-tab-count { margin-left: 6px; padding: 0 6px; border-radius: 10px; background: var(--hw-surface-2); color: var(--hw-text); font-size: 11px; }
+
+/* scrolling area + sticky toolbar */
+.hw-content { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: var(--hw-space-4); }
+.hw-toolbar { position: sticky; top: 0; z-index: 2; display: grid; gap: var(--hw-space-2); padding: var(--hw-space-2) 0; background: var(--hw-ink); border-bottom: 1px solid var(--hw-border); }
+.hw-search { display: flex; gap: 6px; }
+.hw-search input { flex: 1; min-width: 0; padding: 6px 8px; background: var(--hw-surface); color: var(--hw-text); border: 1px solid var(--hw-border); border-radius: 8px; font: var(--hw-fs-md) var(--hw-font); }
+.hw-search input::placeholder { color: var(--hw-muted); }
+.hw-banish-all { margin: 0; }
+.hw-count { margin: 0; }
+
+/* groups by haunt level */
+.hw-group-head { margin: var(--hw-space-3) 0 0; font-size: var(--hw-fs-md); }
+.hw-group-head button { width: 100%; display: flex; align-items: center; gap: var(--hw-space-2); padding: 6px 2px; background: transparent; color: var(--hw-text); border: 0; border-bottom: 1px solid var(--hw-border); border-radius: 0; font: 700 var(--hw-fs-md) var(--hw-font); cursor: pointer; }
+.hw-group-count { padding: 0 7px; border-radius: 10px; background: var(--hw-surface-2); font-size: 11px; }
+.hw-group-toggle { margin-left: auto; color: var(--hw-muted); font-weight: 400; font-size: var(--hw-fs-sm); }
+.hw-group-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.hw-dot-calm { background: var(--hw-green); }
+.hw-dot-eerie { background: var(--hw-amber); }
+.hw-dot-haunted { background: var(--hw-orange); }
+.hw-dot-possessed { background: var(--hw-red); }
+
+/* empty state */
+.hw-empty-state { display: grid; justify-items: center; gap: var(--hw-space-1); padding: var(--hw-space-5) var(--hw-space-3); text-align: center; }
+.hw-empty-title { margin: var(--hw-space-1) 0 0; font-size: 14px; }
+
+/* toast bar: below the content, so it pushes the list up and never covers a button */
+.hw-toasts { flex: none; display: grid; gap: 6px; padding: var(--hw-space-2) 0; }
+.hw-toasts:empty { display: none; }
+.hw-toast { display: flex; align-items: center; justify-content: space-between; gap: var(--hw-space-2); padding: var(--hw-space-2) 10px; background: var(--hw-surface-2); border: 1px solid var(--hw-orange); border-radius: 8px; font-size: var(--hw-fs-sm); overflow-wrap: anywhere; }
+.hw-toast-actions { display: flex; align-items: center; gap: var(--hw-space-2); flex: none; }
+
+/* Settings */
+.hw-settings-top { display: flex; align-items: center; gap: var(--hw-space-3); margin: var(--hw-space-3) 0 var(--hw-space-1); }
+.hw-settings-top h2:focus { outline: none; }
+.hw-settings-top h2 { margin: 0; font-family: var(--hw-font-display); font-size: var(--hw-fs-lg); }
+.hw-settings-view .hw-settings h3 { margin: 0 0 var(--hw-space-2); font-size: 14px; color: var(--hw-orange); }
+.hw-settings-view .hw-settings fieldset { border: 0; padding: 0; margin: 0; }
+.hw-settings-view .hw-settings legend { padding: 0; margin-bottom: 4px; color: var(--hw-muted); }
+.hw-guide h4 { margin: var(--hw-space-3) 0 var(--hw-space-1); font-size: var(--hw-fs-md); }
+.hw-guide dl { margin: 0; }
+.hw-guide-row dt { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.hw-guide-row dd { margin: 2px 0 var(--hw-space-2) 30px; color: var(--hw-muted); }
+.hw-levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.hw-levels .hw-group-dot { margin-right: 6px; }
+
+/* Séance */
+.hw-seance h2 { margin: 0 0 var(--hw-space-2); font-size: 15px; }
+.hw-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--hw-space-2); margin: 0 0 var(--hw-space-3); }
+.hw-tile { background: var(--hw-surface-2); border: 1px solid var(--hw-border); border-radius: 8px; padding: var(--hw-space-2); }
+.hw-tile dt { color: var(--hw-muted); font-size: 11px; }
+.hw-tile dd { margin: 0; font-size: 20px; font-weight: 700; }
+.hw-types { list-style: none; margin: 0 0 var(--hw-space-3); padding: 0; display: flex; flex-wrap: wrap; gap: 6px var(--hw-space-3); font-size: var(--hw-fs-sm); }
+.hw-types li { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Graveyard */
+.hw-section-title { margin: var(--hw-space-3) 0 var(--hw-space-2); font-size: 15px; }
+.hw-archive-title, .hw-archive-summary { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.hw-archive-title { -webkit-line-clamp: 2; font-size: var(--hw-fs-md); }
+.hw-archive-summary { -webkit-line-clamp: 3; }

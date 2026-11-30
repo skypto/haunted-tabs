@@ -1,4 +1,4 @@
-// Intensity + effects-off state, shared by the popup and the side panel.
+// Intensity + effects-off state, shared by the side panel views.
 // Stored in the `settings` object; changing it never touches ghost data, order or actions.
 import { useCallback, useEffect, useState } from 'react';
 import { getSettings, saveSettings } from '../lib/storage';
@@ -35,7 +35,7 @@ export function useHaunt(): HauntState {
     };
     void load();
     if (typeof chrome === 'undefined' || !chrome.storage?.onChanged) return;
-    // The popup and side panel are separate windows; keep them in step.
+    // Keep every open side panel window in step with the saved setting.
     const onChange = (changes: Record<string, unknown>) => { if ('settings' in changes) void load(); };
     chrome.storage.onChanged.addListener(onChange);
     return () => chrome.storage.onChanged.removeListener(onChange);

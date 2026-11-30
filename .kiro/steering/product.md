@@ -7,13 +7,13 @@ Neglected tabs come back as ghosts. AI summarises them; you resurrect, exorcise 
 Kiroween 2026 — **Costume Contest**. Any app, with a haunting UI that is polished and unforgettable. The spooky design must *enhance function*, not decorate it.
 
 ## User
-Anyone with 20+ open tabs. Judges will open the popup with their own tabs — it must work instantly, with no login and no API key.
+Anyone with 20+ open tabs. Judges click the extension icon and the side panel opens with their own tabs — it must work instantly, with no login and no API key.
 
 ## Core loop
-1. Open popup → see ghosts, sorted by haunt score (most haunted first).
+1. Click the icon → the side panel opens on Haunted: ghosts sorted by haunt score (most haunted first), grouped by level.
 2. Read the one-line summary → decide in seconds.
 3. Resurrect (focus), Exorcise (close + undo 30s), or Archive (Graveyard + close).
-4. Check the Graveyard séance digest once a day.
+4. Check the Séance tab once a day; find archived tabs in the Graveyard tab.
 
 ## Non-goals (cut these)
 - No backend server. No login / accounts. No sync.

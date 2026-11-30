@@ -35,6 +35,10 @@ export function groupSimilar(ghosts: GhostTab[]): Map<string, GhostTab[]> {
   return groups;
 }
 
+/** Long titles (a pasted shell command, a 190-character page title) are cut for the digest sentence. */
+function shorten(s: string, max = 70): string {
+  return s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
+}
 /** Séance digest — rule-based version, used in demo mode and as AI fallback. */
 export function buildDigest(ghosts: GhostTab[]): string {
   if (ghosts.length === 0) return 'The house is quiet. No ghosts tonight.';
@@ -44,7 +48,7 @@ export function buildDigest(ghosts: GhostTab[]): string {
   return (
     `You have ${ghosts.length} ghosts (average haunt ${avg}/100), ` +
     `${dupes} duplicate${dupes === 1 ? '' : 's'}. ` +
-    `Oldest is "${oldest.title || oldest.url}" from ${Math.round(oldest.ageHours)} hours ago. ` +
+    `Oldest is "${shorten(oldest.title || oldest.url)}" from ${Math.round(oldest.ageHours)} hours ago. ` +
     (dupes > 0
       ? 'Consider exorcising the duplicates and resurrecting the oldest.'
       : 'Consider resurrecting the oldest.')

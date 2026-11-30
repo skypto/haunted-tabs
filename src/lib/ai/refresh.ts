@@ -1,5 +1,5 @@
 // Orchestration: settings -> cache -> one batched AI call for uncached tabs -> status.
-// Runs in extension pages (popup, side panel). Storage goes through src/lib/storage.ts.
+// Runs in extension pages (the side panel). Storage goes through src/lib/storage.ts.
 import type { GhostTab } from '../ghosts';
 import { getDigest, getSummaries, buildDigest, ruleResult, type SummaryResult, type SummarySource } from '../ai';
 import { getSettings, getStored, setStored, type Settings } from '../storage';

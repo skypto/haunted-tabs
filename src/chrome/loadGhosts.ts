@@ -1,4 +1,4 @@
-// Chrome-facing loader shared by popup, side panel and background.
+// Chrome-facing loader shared by the side panel and background.
 // Reads tab metadata only (title, url, pinned, audible, lastAccessed). Never page content.
 // src/lib stays chrome-free; this file is the thin adapter.
 import { scoreTab, sortGhosts, type GhostTab, type RawTabInput } from '../lib/ghosts';
@@ -28,7 +28,7 @@ export function isGhostCandidate(t: chrome.tabs.Tab): boolean {
   return url !== '' && !INTERNAL_PREFIXES.some((p) => url.startsWith(p));
 }
 
-/** Filter out non-ghost tabs, then convert. Shared by popup, side panel and background. */
+/** Filter out non-ghost tabs, then convert. Shared by the side panel and background. */
 export function toRawTabs(tabs: chrome.tabs.Tab[], now: number): RawTabInput[] {
   return tabs.filter(isGhostCandidate).map((t) => toRawTab(t, now));
 }

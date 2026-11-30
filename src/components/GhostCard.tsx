@@ -1,23 +1,11 @@
-// GhostCard — one ghost tab. Opacity and flicker encode the haunt score:
-// the more haunted, the more ghostly. Buttons are always clickable —
-// effects never block function (see .kiro/steering/design-theme.md).
+// GhostCard — one ghost tab. Opacity and flicker encode the haunt score: the more haunted,
+// the more ghostly. Only the icon, title and card fill fade; the score, meta, summary and
+// buttons never do (design-theme.md), so text stays AA-readable at every level.
 import type { GhostTab } from '../lib/ghosts';
 import type { SummarySource } from '../lib/ai';
 import { ghostOpacity } from '../lib/haunt-visuals';
-
-const TYPE_LABEL: Record<GhostTab['type'], string> = {
-  wraith: '👻 Wraith',
-  specter: '👥 Specter — duplicate',
-  poltergeist: '🔊 Poltergeist — noisy',
-  shade: '📌 Shade — pinned & forgotten',
-};
-
-const TYPE_EMOJI: Record<GhostTab['type'], string> = {
-  wraith: '👻',
-  specter: '👥',
-  poltergeist: '🔊',
-  shade: '📌',
-};
+import { LEVEL_INFO, TYPE_INFO } from '../lib/ghost-info';
+import GhostIcon from './GhostIcon';
 
 export default function GhostCard({
   ghost, summary, summarySource, sourceDetail, onResurrect, onExorcise, onArchive,
@@ -29,30 +17,36 @@ export default function GhostCard({
   sourceDetail?: string;
   onResurrect: () => void;
   onExorcise: () => void;
-  onArchive?: () => void;
+  onArchive: () => void;
 }) {
-  // Raw value only; haunted.css decides whether it applies (Calm and effects-off force 1).
-  const opacity = ghostOpacity(ghost.score);
+  const level = LEVEL_INFO[ghost.hauntLevel].label;
+  const shownTitle = ghost.title || ghost.url;
   return (
     <article
       className={`hw-ghost-card hw-${ghost.hauntLevel}`}
       data-ghost-type={ghost.type}
       data-haunt={ghost.score}
-      style={{ ['--ghost-opacity-raw' as string]: opacity }}
+      // Raw value only; haunted.css decides whether it applies (Calm and effects-off force 1).
+      style={{ ['--ghost-opacity-raw' as string]: ghostOpacity(ghost.score) }}
     >
-      <span className="hw-ghost-emoji" aria-hidden="true">{TYPE_EMOJI[ghost.type]}</span>
-      <div className="hw-ghost-body">
-        <strong className="hw-ghost-title">{ghost.title || ghost.url}</strong>
-        <span className="hw-ghost-meta">
-          {TYPE_LABEL[ghost.type]} · {ghost.domain} · {Math.round(ghost.ageHours)}h old · haunt {ghost.score}/100
-        </span>
+      <span className="hw-ghost-emoji"><GhostIcon type={ghost.type} level={ghost.hauntLevel} /></span>
+      <div className="hw-ghost-main">
+        <div className="hw-ghost-head">
+          <strong className="hw-ghost-title" title={`${shownTitle}\n${ghost.url}`}>{shownTitle}</strong>
+          <span className="hw-score" aria-label={`Haunt score ${ghost.score} of 100, ${level}`}>
+            <b>{ghost.score}</b><i>{level}</i>
+          </span>
+        </div>
+        <span className="hw-ghost-meta">{TYPE_INFO[ghost.type].card} · {ghost.domain} · {Math.round(ghost.ageHours)}h old</span>
         <span className="hw-ghost-summary">{summary}</span>
-        <span className="hw-summary-source">{summarySource === 'ai' ? `✨ AI summary${sourceDetail ? ` — ${sourceDetail}` : ''}` : '📏 Rule-based summary'}</span>
-      </div>
-      <div className="hw-ghost-actions">
-        <button onClick={onResurrect} title="Focus this tab">Resurrect</button>
-        <button onClick={onExorcise} title="Close this tab (undo 30s)">Exorcise</button>
-        {onArchive && <button onClick={onArchive} title="Save to Graveyard, then close">Archive</button>}
+        <div className="hw-ghost-foot">
+          <span className="hw-summary-source">{summarySource === 'ai' ? `✨ AI summary${sourceDetail ? ` — ${sourceDetail}` : ''}` : '📏 Rule-based summary'}</span>
+          <div className="hw-ghost-actions">
+            <button onClick={onResurrect} title="Focus this tab">Resurrect</button>
+            <button onClick={onExorcise} title="Close this tab (undo for 30s)">Exorcise</button>
+            <button onClick={onArchive} title="Save to the Graveyard, then close">Archive</button>
+          </div>
+        </div>
       </div>
     </article>
   );

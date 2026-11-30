@@ -1,0 +1,193 @@
+// Real-Chrome end-to-end check for Haunted Tabs. No dependencies (Node 22+).
+// Loads the BUILT extension (.output/chrome-mv3) into a real headless Chrome over the DevTools
+// Protocol pipe, opens fixture tabs, and drives the side panel page like a user:
+// layout metrics, tabs, Settings, Archive, Resurrect, Exorcise + Undo, Banish + Undo, Remove + Undo,
+// search, grouping, live refresh and the 30-second undo window.
+// Run: npm run build && node scripts/e2e-chrome.mjs [screenshot-dir]
+// Needs Chrome: set CHROME=/path/to/chrome if it is not the macOS default.
+// Not covered (needs a human): the physical toolbar click that opens the panel.
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const EXT_PATH = resolve(new URL('../.output/chrome-mv3', import.meta.url).pathname);
+const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const SHOTS = process.argv[2] ? resolve(process.argv[2]) : null;
+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---- fixture site: one page per title, any host name resolves to it (*.localhost) ----
+const TITLES = [
+  '● export EXAMPLE_ID=$(tool config get-value project) && tool services enable service.example.com registry.example.com • Untitled-1 — Workspace — Visual Studio Code',
+  'Build with AI Competition: Example Space Program — Challenges, Rules and Prizes for Student Teams 2026',
+  '[CMS] Edit Page Details', 'Inbox (23) - someone@example.com - Gmail', 'YouTube — lofi beats to haunt to',
+  'Pull request #482: Fix tab scoring when pinned tabs exceed seven days · example/haunted-tabs',
+  'Home - Cartoon Network', 'Yahoo! Canada | Mail, Weather, Search, Politics, News, Finance, Sports & Videos',
+  'Devpost - The home for hackathons', 'Stack Overflow — chrome.sidePanel.setPanelBehavior not working',
+  'Wikipedia — Teletext', 'MDN — chrome.tabs API', 'Amazon — LED candles (pack of 12)', "How to prune roses — Gardener's World",
+  'Recipe: pumpkin soup', 'Google AI Studio', 'Canva — Untitled design', 'Notion — Weekly planning',
+  'Figma — Haunted Tabs side panel redesign', 'Linear — HT-123 Fix archive ordering', 'Slack | #general | Acme',
+  'Calendar - Week of Nov 30, 2026', 'GitHub — kiroween 2026 rules', 'Reddit - r/chrome_extensions', 'Hacker News',
+  'The Verge', 'Trello — Sprint board', 'Zoom Meeting', 'Spotify — Web Player', 'Dropbox', 'Jira — Backlog',
+  'Docs — Quarterly planning notes', 'Weather', 'Maps', 'Photos', 'Translate', 'News',
+];
+const server = createServer((req, res) => {
+  const m = /^\/p(\d+)\.html/.exec(req.url ?? '');
+  const title = m ? TITLES[Number(m[1])] ?? 'Page' : req.url?.startsWith('/dup') ? 'Duplicate page' : 'Page';
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+  res.end(`<!doctype html><meta charset="utf-8"><title>${title.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title><h1>${title}</h1>`);
+});
+await new Promise((r) => server.listen(0, r));
+const PORT = server.address().port;
+const site = (label, path) => `http://${label}.localhost:${PORT}${path}`;
+
+// ---- Chrome over the DevTools Protocol pipe ----
+const profile = mkdtempSync(join(tmpdir(), 'ht-e2e-'));
+const proc = spawn(CHROME, ['--headless=new', '--disable-gpu', '--remote-debugging-pipe', '--enable-unsafe-extension-debugging', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+let nid = 0; const pend = new Map(); let buf = '';
+proc.stdio[4].on('data', (d) => { buf += d.toString(); let i; while ((i = buf.indexOf('\0')) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); pend.get(m.id)?.(m); } });
+const cdp = (method, params = {}, sessionId) => new Promise((res) => { const id = ++nid; pend.set(id, res); proc.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0'); });
+const finish = (code) => { proc.kill(); server.close(); process.exit(code); };
+const loaded = await cdp('Extensions.loadUnpacked', { path: EXT_PATH });
+if (!loaded.result?.id) { console.log('Extensions.loadUnpacked failed:', JSON.stringify(loaded)); finish(2); }
+const EXT = loaded.result.id;
+
+async function openPage(url, size) {
+  const t = await cdp('Target.createTarget', { url });
+  const targetId = t.result.targetId;
+  const sessionId = (await cdp('Target.attachToTarget', { targetId, flatten: true })).result.sessionId;
+  if (size) await cdp('Emulation.setDeviceMetricsOverride', { width: size[0], height: size[1], deviceScaleFactor: 1, mobile: false }, sessionId);
+  await sleep(1800);
+  const ev = async (expression) => {
+    const r = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sessionId);
+    if (r.result?.exceptionDetails) throw new Error(String(r.result.exceptionDetails.exception?.description ?? 'eval failed'));
+    return r.result?.result?.value;
+  };
+  const shot = async (name) => { if (!SHOTS) return; const r = await cdp('Page.captureScreenshot', { format: 'png' }, sessionId); writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(r.result.data, 'base64')); };
+  return { ev, shot, close: () => cdp('Target.closeTarget', { targetId }) };
+}
+
+let pass = 0, fail = 0;
+const check = (name, ok, extra = '') => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? '  ' + extra : ''}`); ok ? pass++ : fail++; };
+const text = (p) => p.ev('document.body.innerText');
+const click = (p, sel, label) => p.ev(`(()=>{const els=[...document.querySelectorAll(${JSON.stringify(sel)})]; const b=${label ? `els.find(e=>e.textContent.trim().startsWith(${JSON.stringify(label)}))` : 'els[0]'}; if(!b) return 'missing'; b.click(); return 'ok'})()`);
+const inCard = (p, title, btn) => p.ev(`(()=>{const c=[...document.querySelectorAll('.hw-ghost-card')].find(c=>c.querySelector('.hw-ghost-title').textContent.trim().startsWith(${JSON.stringify(title)})); if(!c) return 'no card'; const b=[...c.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(btn)}); if(!b) return 'no button'; b.click(); return 'ok'})()`);
+const waitFor = async (fn, ms = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return Date.now() - t0; await sleep(250); } return -1; };
+const count = (helper, frag) => helper.ev(`chrome.tabs.query({}).then(ts=>ts.filter(t=>t.url.includes(${JSON.stringify(frag)})).length)`);
+
+// ---- 1. fixtures + the panel page ----
+console.log('== Setup: 37 real tabs, side panel opened as a page (the icon click itself is manual)');
+for (let i = 0; i < TITLES.length; i++) await openPage(site(`s${i}`, `/p${i}.html`));
+await sleep(1200);
+const panel = await openPage(`chrome-extension://${EXT}/sidepanel.html`, [400, 900]);
+check('panel behaviour: openPanelOnActionClick is true', (await panel.ev(`chrome.sidePanel.getPanelBehavior().then(b=>b.openPanelOnActionClick)`)) === true);
+const manifest = await panel.ev(`(()=>{const m=chrome.runtime.getManifest(); return {popup:!!m.action?.default_popup, perms:m.permissions, hosts:m.host_permissions||[], cs:(m.content_scripts||[]).length}})()`);
+check('manifest: no popup, 4 permissions, no hosts, no static content script', !manifest.popup && manifest.perms.join() === 'tabs,storage,alarms,sidePanel' && manifest.hosts.length === 0 && manifest.cs === 0, JSON.stringify(manifest));
+
+console.log('== Layout (400x900)');
+await sleep(800);
+const m = await panel.ev(`(()=>{const cards=[...document.querySelectorAll('.hw-ghost-card')]; const top=cards[0]?.getBoundingClientRect().top; const vis=cards.filter(c=>{const r=c.getBoundingClientRect(); return r.top>=0&&r.bottom<=innerHeight}).length; const tr=cards.filter(c=>{const t=c.querySelector('.hw-ghost-title'); return t.scrollHeight>t.clientHeight+1}).length; const h=cards.map(c=>c.getBoundingClientRect().height); return {cards:cards.length, firstCardTop:Math.round(top), fullyVisible:vis, clampedTitles:tr, avgH:Math.round(h.reduce((a,b)=>a+b,0)/h.length), overflowX:document.documentElement.scrollWidth>innerWidth, tabs:[...document.querySelectorAll('[role=tab]')].map(t=>t.textContent.trim()), active:document.querySelector('[role=tab][aria-selected=true]')?.textContent.trim()}})()`);
+console.log('   metrics:', JSON.stringify(m));
+check('opens on the Haunted tab; tabs are Haunted · Séance · Graveyard', m.active?.startsWith('Haunted') && m.tabs.map((t) => t.replace(/\d+$/, '')).join('|') === 'Haunted|Séance|Graveyard');
+check('all 37 ghosts listed', m.cards === TITLES.length, String(m.cards));
+check('at least 4 cards fully visible without scrolling', m.fullyVisible >= 4, String(m.fullyVisible));
+check('no horizontal overflow at 400px', !m.overflowX);
+const titleBox = await panel.ev(`(()=>{const t=document.querySelector('.hw-ghost-title'); return {title:t.getAttribute('title').split('\\n')[0].length, clamp:getComputedStyle(t).webkitLineClamp}})()`);
+check('long titles clamp to 2 lines and keep the full title in the tooltip', titleBox.clamp === '2' && titleBox.title > 100);
+await panel.shot('haunted');
+for (const w of [320, 520]) {
+  const p = await openPage(`chrome-extension://${EXT}/sidepanel.html`, [w, 800]);
+  check(`no horizontal overflow at ${w}px`, !(await p.ev('document.documentElement.scrollWidth>innerWidth')));
+  await p.close();
+}
+
+console.log('== Tabs and Settings');
+check('click Séance', (await click(panel, '[role=tab]', 'Séance')) === 'ok'); await sleep(500);
+let t = await text(panel);
+check('Séance shows stat tiles that match the Haunted tab', t.includes('Ghosts') && new RegExp(`Ghosts\\s*\\n?\\s*${TITLES.length}`).test(t), '');
+await panel.shot('seance');
+check('Graveyard tab shows its empty state', (await click(panel, '[role=tab]', 'Graveyard')) === 'ok' && (await sleep(400), (await text(panel)).includes('Nothing buried yet')));
+await panel.shot('graveyard-empty');
+check('open Settings (gear)', (await click(panel, '.hw-gear')) === 'ok'); await sleep(500);
+t = await text(panel);
+check('Settings has Summaries, Haunt effects, Quick guide, About', ['Summaries', 'Haunt effects', 'Quick guide', 'About'].every((s) => t.includes(s)));
+check('Settings explains all four ghost types and that page haunting is off', ['Wraith', 'Specter', 'Poltergeist', 'Shade'].every((s) => t.includes(s)) && /Page haunting.*off/s.test(t));
+check('Settings holds the intensity slider and effects toggle', (await panel.ev(`!!document.querySelector('.hw-settings-view input[type=range]') && !!document.querySelector('.hw-settings-view .hw-effects-toggle')`)) === true);
+await panel.shot('settings');
+check('Back returns to the tabs', (await click(panel, '.hw-back')) === 'ok' && (await sleep(400), (await panel.ev(`!!document.querySelector('[role=tablist]')`)) === true));
+await click(panel, '[role=tab]', 'Haunted'); await sleep(400);
+
+console.log('== Search and groups');
+await panel.ev(`(()=>{const i=document.querySelector('.hw-search input'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,'cartoon'); i.dispatchEvent(new Event('input',{bubbles:true}))})()`); await sleep(500);
+t = await text(panel);
+check('search filters the list and shows "N of 37"', /\d+ of 37 ghosts/.test(t) && (await panel.ev(`document.querySelectorAll('.hw-ghost-card').length`)) < 5);
+await click(panel, '.hw-search button', 'Clear'); await sleep(300);
+check('Clear restores all 37', (await panel.ev(`document.querySelectorAll('.hw-ghost-card').length`)) === TITLES.length);
+check('group header collapses and expands', (await click(panel, '.hw-group-head button')) === 'ok' && (await sleep(300), (await panel.ev(`document.querySelectorAll('.hw-ghost-card').length`)) === 0) && (await click(panel, '.hw-group-head button')) === 'ok' && (await sleep(300), (await panel.ev(`document.querySelectorAll('.hw-ghost-card').length`)) === TITLES.length));
+
+console.log('== Archive, Graveyard, Resurrect, Remove');
+const helper = panel;
+const target = TITLES[10]; // Wikipedia — Teletext
+check('Archive a ghost', (await inCard(panel, target, 'Archive')) === 'ok'); await sleep(1500);
+check('its tab closed', (await count(helper, '/p10.html')) === 0);
+check('Graveyard tab label shows 1', /Graveyard\s*1/.test(await text(panel)));
+await click(panel, '[role=tab]', 'Graveyard'); await sleep(500);
+t = await text(panel);
+check('Graveyard reads "Archived (1)" with the title and domain', t.includes('Archived (1)') && t.includes('Teletext') && t.includes('s10.localhost'));
+await panel.shot('graveyard');
+await click(panel, '.hw-resurrect', 'Resurrect'); await sleep(1500);
+check('Resurrect opens the page', (await count(helper, '/p10.html')) === 1);
+await click(panel, '.hw-resurrect', 'Resurrect'); await click(panel, '.hw-resurrect', 'Resurrect'); await sleep(1200);
+check('repeat Resurrect focuses it (still exactly one tab)', (await count(helper, '/p10.html')) === 1);
+check('entry remains after Resurrect', (await text(panel)).includes('Archived (1)'));
+await click(panel, '.hw-resurrect', 'Remove'); await sleep(300);
+check('Remove asks first and removes nothing yet', /Remove this entry\?/.test(await text(panel)) && (await text(panel)).includes('Archived (1)'));
+await panel.ev(`[...document.querySelectorAll('.hw-confirm button')].find(b=>b.textContent.trim()==='Remove').click()`); await sleep(800);
+check('Remove deletes it and the toast offers Undo', (await text(panel)).includes('Archived (0)') && /Removed ".*" from the Graveyard/.test(await text(panel)));
+await click(panel, '.hw-toast button', 'Undo'); await sleep(800);
+check('Undo puts it back', (await text(panel)).includes('Archived (1)'));
+await click(panel, '[role=tab]', 'Haunted'); await sleep(400);
+
+console.log('== Exorcise + Undo (toast)');
+const exTitle = TITLES[11]; // MDN
+check('Exorcise a ghost', (await inCard(panel, exTitle, 'Exorcise')) === 'ok'); await sleep(1500);
+check('its tab closed', (await count(helper, '/p11.html')) === 0);
+t = await text(panel);
+check('toast offers Undo with a countdown, on any tab', /Exorcised ".*MDN/.test(t) && /\d+s/.test(t));
+await click(panel, '[role=tab]', 'Séance'); await sleep(300);
+check('the same toast is visible on the Séance tab', (await panel.ev(`!!document.querySelector('.hw-toast button')`)) === true);
+await click(panel, '.hw-toast button', 'Undo'); await sleep(1500);
+check('Undo restores the tab', (await count(helper, '/p11.html')) === 1);
+await click(panel, '[role=tab]', 'Haunted'); await sleep(400);
+
+console.log('== Banish duplicates (one copy per page) + group Undo');
+// The Haunted tab label carries the live ghost count ("Haunted37"); cards may be collapsed into groups.
+const hauntedCount = async () => Number((await panel.ev(`document.querySelector('[role=tab]').textContent`)).replace(/\D/g, ''));
+const before = await hauntedCount();
+await openPage(site('dup', '/dup.html')); await openPage(site('dup', '/dup.html?utm_source=mail')); await openPage(site('dup', '/dup.html#top'));
+const took = await waitFor(async () => (await hauntedCount()) >= before + 3);
+check('live refresh: 3 new tabs are counted while the panel stays open', took >= 0, took >= 0 ? `(after ${took} ms)` : `(still ${before})`);
+t = await panel.ev(`document.querySelector('.hw-banish-all')?.textContent.trim()`);
+check('Banish button appears with a count of 2', /Banish all duplicates \(2\)/.test(t ?? ''), String(t));
+await click(panel, '.hw-banish-all'); await sleep(300);
+check('asks "Banish 2 duplicates?" and closes nothing yet', /Banish 2 duplicates\?/.test(await text(panel)) && (await count(helper, '/dup.html')) === 3);
+await panel.ev(`[...document.querySelectorAll('.hw-confirm button')].find(b=>b.textContent.trim()==='Banish').click()`); await sleep(2200);
+check('exactly one copy remains', (await count(helper, '/dup.html')) === 1);
+check('one toast restores the whole group', /Banished 2 duplicates/.test(await text(panel)));
+await click(panel, '.hw-toast button', 'Undo'); await sleep(2000);
+check('Undo all restores both', (await count(helper, '/dup.html')) === 3);
+check('Banish button is hidden when nothing is left to banish', (await (async () => { await click(panel, '.hw-banish-all'); await sleep(200); await panel.ev(`[...document.querySelectorAll('.hw-confirm button')].find(b=>b.textContent.trim()==='Banish').click()`); await sleep(2200); return panel.ev(`!document.querySelector('.hw-banish-all')`); })()) === true);
+
+console.log('== 30-second undo window');
+await helper.ev(`chrome.storage.local.set({undoStack:[{url:'http://x.localhost/old',title:'old',closedAt:Date.now()-45000}]})`); await sleep(1500);
+check('a 45s-old entry is not offered and is dropped from storage', !/Exorcised "old"/.test(await text(panel)) && (await helper.ev(`chrome.storage.local.get('undoStack').then(o=>o.undoStack.length)`)) === 0);
+
+console.log('== Visual rules');
+await click(panel, '[role=tab]', 'Haunted'); await sleep(300);
+const op = await panel.ev(`[...document.querySelectorAll('button')].every(b=>getComputedStyle(b).opacity==='1')`);
+check('every button is at full opacity', op === true);
+check('every ghost card has a type label in text', (await panel.ev(`[...document.querySelectorAll('.hw-ghost-meta')].every(m=>/Wraith|Specter|Poltergeist|Shade/.test(m.textContent))`)) === true);
+console.log(`\n${pass} passed, ${fail} failed`);
+finish(fail ? 1 : 0);

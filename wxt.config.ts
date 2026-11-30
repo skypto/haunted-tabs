@@ -12,7 +12,6 @@ export default defineConfig({
     host_permissions: [],
     action: {
       default_title: 'Haunted Tabs',
-      default_popup: 'popup.html',
     },
     side_panel: {
       default_path: 'sidepanel.html',
