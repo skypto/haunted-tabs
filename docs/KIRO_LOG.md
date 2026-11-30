@@ -86,3 +86,7 @@ Log every Kiro session here. This log is evidence for the Devpost "how you used 
 - **What:** The user found Calm almost identical to effects-off. We compared both options on screenshots and chose a static 6px coloured left edge on every card (green calm, amber eerie, orange haunted, red possessed) in all three intensities, removed with effects off. Spec first (R6, `docs/DESIGN_TOKENS.md`), then `haunted.css`, then 3 new CSS-guard tests (all four colours present, only under effects-on, no animation/opacity, not tied to intensity). Verified computed styles in Chrome over DevTools Protocol: bars are 6px in the right colours in Calm, Spooky and Possessed, and 1px default borders with effects off. 114/114 tests, typecheck, build pass. Screenshots in `docs/screenshots/05-*` refreshed.
 - **Kiro features used:** IDE agent session, spec-first edit. No hooks, MCP or Crew agents.
 - **Concrete example:** Rendering both options as side-by-side screenshots first let the user decide on evidence instead of a description.
+## 2026-11-27 — Prompt 03 manual checks closed
+- **What:** The user tested in normal Chrome and confirmed (1) the Exorcise undo in the side panel restores the closed tab, and (2) "Banish all duplicates" keeps one copy of the Yahoo pair. Both were the last open Prompt 03 acceptance items.
+- **Kiro features used:** None in this step; manual acceptance testing by the user.
+- **Concrete example:** n/a.
