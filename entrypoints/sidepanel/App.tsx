@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { refreshDigest, type DigestInfo } from '../../src/lib/ai/refresh';
 import AiSettings from '../../src/components/AiSettings';
+import { useHaunt } from '../../src/components/useHaunt';
 import { buildDigest } from '../../src/lib/ai';
 import { loadGhosts } from '../../src/chrome/loadGhosts';
 import type { ArchiveEntry } from '../../src/lib/storage';
@@ -12,6 +13,7 @@ export default function App() {
   const [digest, setDigest] = useState<DigestInfo>({ text: '', source: 'rule-based' });
   const [isDemo, setIsDemo] = useState(false);
   const [undoCount, setUndoCount] = useState(0);
+  const haunt = useHaunt();
   async function refresh() {
     // Same source and scoring as the popup, so the digest numbers match it.
     const { ghosts, isDemo: demo } = await loadGhosts();
@@ -50,8 +52,9 @@ export default function App() {
   }
 
   return (
-    <main className="hw-sidepanel">
+    <main className="hw-sidepanel" data-intensity={haunt.intensity} data-effects={haunt.effects ? 'on' : 'off'}>
       <header className="hw-header">
+        <div className="hw-fog" aria-hidden="true" />
         <h1>🪦 The Graveyard</h1>
         <p>Archived tabs, laid to rest. They can still be resurrected.</p>
       </header>
@@ -64,6 +67,10 @@ export default function App() {
         </p>
       </section>
       <AiSettings />
+      <p className="hw-muted hw-page-haunting">
+        Page haunting (fog over web pages) is <strong>off</strong>. It is an opt-in feature that is not enabled in
+        this version: the content script is disabled and never reads page content.
+      </p>
       {undoCount > 0 && (
         <button className="hw-undo" onClick={() => void undoLast()}>
           Undo last exorcism ({undoCount} in the last 30s)

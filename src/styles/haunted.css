@@ -1,7 +1,10 @@
-/* Haunted Tabs — haunting tokens.
+/* Haunted Tabs — haunting styles.
    Rule: spooky effects MUST signal haunt score, never block clicks.
-   Buttons keep full opacity and pointer events. Effects-off toggle and
-   prefers-reduced-motion disable fog/flicker entirely. */
+   - Opacity fades the ghost emoji, title and card fill. Meta/score, summary and buttons are never faded.
+   - Flicker pulses the emoji and a glow only (never text), on possessed cards only.
+   - Fog lives in the header only, behind content, pointer-events: none.
+   - Motion is defined only under prefers-reduced-motion: no-preference, and only when effects are on.
+   Contrast of every text/surface pair is checked in tests/contrast.test.ts. */
 :root {
   --hw-ink: #0b0714;
   --hw-surface: #17102a;
@@ -19,34 +22,60 @@
   --hw-font-display: "Georgia", serif;
 }
 
+/* ---- intensity (Spooky is the default) ---- */
+.hw-popup, .hw-sidepanel { --fog-alpha: 0.22; --flicker-dip: 0.3; --glow-dip: 0.25; }
+[data-intensity="possessed"] { --fog-alpha: 0.4; --flicker-dip: 0.1; --glow-dip: 0.05; }
+[data-intensity="calm"], [data-effects="off"] { --fog-alpha: 0; }
+
 .hw-popup, .hw-sidepanel {
-  width: 380px;
-  max-width: 100%;
-  min-height: 400px;
-  background: var(--hw-ink);
-  color: var(--hw-text);
-  font-family: var(--hw-font);
-  padding: 14px;
-  box-sizing: border-box;
+  width: 380px; max-width: 100%; min-height: 400px;
+  background: var(--hw-ink); color: var(--hw-text);
+  font-family: var(--hw-font); padding: 14px; box-sizing: border-box;
 }
 .hw-sidepanel { width: 100%; min-height: 100vh; }
+:focus-visible { outline: 2px solid var(--hw-orange); outline-offset: 2px; }
+
+/* ---- header, fog, controls ---- */
+.hw-header { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--hw-radius); padding: 6px 4px 8px; }
+.hw-header > :not(.hw-fog) { position: relative; z-index: 1; }
 .hw-header h1 { font-family: var(--hw-font-display); color: var(--hw-orange); margin: 0 0 4px; font-size: 22px; }
 .hw-header p { color: var(--hw-muted); margin: 0 0 10px; font-size: 13px; }
+.hw-fog {
+  position: absolute; inset: -12px; z-index: 0; pointer-events: none;
+  opacity: var(--fog-alpha);
+  background:
+    radial-gradient(ellipse 60% 70% at 20% 40%, var(--hw-violet), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 80% 60%, var(--hw-violet), transparent 70%);
+}
+.hw-controls { margin-top: 10px; display: grid; gap: 6px; font-size: 12px; }
+.hw-slider { display: grid; gap: 2px; }
+.hw-slider input[type="range"] { width: 100%; accent-color: var(--hw-orange); margin: 2px 0; }
+.hw-slider-ticks { display: flex; justify-content: space-between; color: var(--hw-muted); font-size: 11px; }
+.hw-effects-toggle { cursor: pointer; }
 .hw-muted { color: var(--hw-muted); font-size: 12px; }
 
+/* ---- ghost card ---- */
 .hw-ghost-card {
+  --ghost-opacity: var(--ghost-opacity-raw, 1);
+  position: relative;
   display: flex; gap: 10px; align-items: flex-start;
-  background: var(--hw-surface);
-  border: 1px solid var(--hw-border);
-  border-radius: var(--hw-radius);
+  /* The card fill blends toward the ink background as the ghost fades; text stays AA. */
+  background: color-mix(in srgb, var(--hw-surface) calc(var(--ghost-opacity) * 100%), var(--hw-ink));
+  border: 1px solid var(--hw-border); border-radius: var(--hw-radius);
   padding: 10px; margin: 8px 0;
 }
-/* Ghost opacity applies to the emoji and text only, never to buttons. */
-.hw-ghost-emoji, .hw-ghost-body { opacity: var(--ghost-opacity, 1); }
+[data-intensity="calm"] .hw-ghost-card, [data-effects="off"] .hw-ghost-card { --ghost-opacity: 1; }
 .hw-ghost-card.hw-possessed { border-color: var(--hw-red); }
-.hw-ghost-card.hw-possessed .hw-ghost-emoji, .hw-ghost-card.hw-possessed .hw-ghost-body { animation: hw-flicker 2.4s infinite; }
 .hw-ghost-card.hw-haunted { border-color: var(--hw-orange); }
 .hw-ghost-card.hw-eerie { border-color: var(--hw-violet); }
+/* Static level bar: colour-codes every card in Calm, Spooky and Possessed. Removed with effects off. */
+[data-effects="on"] .hw-ghost-card { border-left-width: 6px; }
+[data-effects="on"] .hw-ghost-card.hw-calm { border-left-color: var(--hw-green); }
+[data-effects="on"] .hw-ghost-card.hw-eerie { border-left-color: var(--hw-amber); }
+[data-effects="on"] .hw-ghost-card.hw-haunted { border-left-color: var(--hw-orange); }
+[data-effects="on"] .hw-ghost-card.hw-possessed { border-left-color: var(--hw-red); }
+/* Fade applies to emoji and title only. Meta/score, summary and buttons stay at full opacity. */
+.hw-ghost-emoji, .hw-ghost-title { opacity: var(--ghost-opacity); }
 .hw-ghost-emoji { font-size: 22px; }
 .hw-ghost-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .hw-ghost-title { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -54,15 +83,26 @@
 .hw-ghost-summary { font-size: 12px; }
 .hw-summary-source { font-size: 10px; color: var(--hw-muted); }
 .hw-ghost-actions { display: flex; flex-direction: column; gap: 4px; }
-.hw-ghost-actions button, .hw-banish-all, .hw-undo, .hw-filter button {
+/* Glow ring for possessed cards. Outer shadow only, pointer-events none: it can never cover or block anything. */
+.hw-ghost-card::before {
+  content: ""; position: absolute; inset: -1px; border-radius: var(--hw-radius);
+  pointer-events: none; opacity: 0;
+  box-shadow: 0 0 12px 1px rgba(248, 113, 113, 0.4);
+}
+[data-effects="on"]:not([data-intensity="calm"]) .hw-ghost-card.hw-possessed::before { opacity: 1; }
+
+/* ---- buttons: always full opacity ---- */
+.hw-ghost-actions button, .hw-banish-all, .hw-undo, .hw-filter button, .hw-footer button {
   background: var(--hw-surface-2); color: var(--hw-text);
   border: 1px solid var(--hw-border); border-radius: 8px;
   padding: 5px 8px; font-size: 12px; cursor: pointer;
 }
-.hw-ghost-actions button:hover, .hw-banish-all:hover { border-color: var(--hw-orange); }
+.hw-ghost-actions button:hover, .hw-banish-all:hover, .hw-footer button:hover { border-color: var(--hw-orange); }
 .hw-banish-all { width: 100%; margin: 6px 0; color: var(--hw-orange); }
 .hw-filter { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
 .hw-filter-active { background: var(--hw-orange) !important; color: #1a0b00 !important; border-color: var(--hw-orange) !important; }
+
+/* ---- meter, notices, side panel ---- */
 .hw-meter-track { height: 8px; background: var(--hw-surface-2); border-radius: 4px; overflow: hidden; }
 .hw-meter-fill { height: 100%; background: var(--hw-violet); }
 .hw-meter.hw-haunted .hw-meter-fill { background: var(--hw-orange); }
@@ -74,30 +114,35 @@
 .hw-seance { background: var(--hw-surface); border: 1px solid var(--hw-violet); border-radius: var(--hw-radius); padding: 10px; margin: 10px 0; }
 .hw-archive-card { background: var(--hw-surface); border: 1px solid var(--hw-border); border-radius: var(--hw-radius); padding: 8px; margin: 6px 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
 .hw-archive-card a { color: var(--hw-orange); }
+.hw-page-haunting { margin: 8px 0; }
 
-@keyframes hw-flicker {
-  0%, 100% { opacity: var(--ghost-opacity, 1); }
-  50% { opacity: calc(var(--ghost-opacity, 1) * 0.75); }
-  52% { opacity: var(--ghost-opacity, 1); }
-}
-@keyframes hw-fog {
-  from { transform: translateX(-10px); }
-  to { transform: translateX(10px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hw-ghost-card.hw-possessed .hw-ghost-emoji, .hw-ghost-card.hw-possessed .hw-ghost-body { animation: none; }
-  * { animation-duration: 0.01ms !important; }
-}
-.hw-effects-off .hw-ghost-card .hw-ghost-emoji, .hw-effects-off .hw-ghost-card .hw-ghost-body { animation: none !important; opacity: 1 !important; }
+/* ---- AI settings ---- */
 .hw-settings { background: var(--hw-surface); border: 1px solid var(--hw-border); border-radius: var(--hw-radius); padding: 8px 10px; margin: 10px 0; font-size: 12px; }
 .hw-settings summary { cursor: pointer; font-weight: 600; }
 .hw-settings .hw-row { display: block; margin: 8px 0; border: 0; padding: 0; }
 .hw-settings label { display: block; margin: 4px 0; }
-.hw-settings input[type="text"], .hw-settings input[type="password"] { display: block; width: 100%; box-sizing: border-box; margin: 2px 0 6px; padding: 5px 6px; background: var(--hw-ink); color: var(--hw-text); border: 1px solid var(--hw-border); border-radius: 6px; }
 .hw-settings button { background: var(--hw-surface-2); color: var(--hw-text); border: 1px solid var(--hw-border); border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; }
-.hw-settings button:disabled { opacity: 0.6; cursor: not-allowed; }
+/* Disabled buttons change colour and border, never opacity. */
+.hw-settings button:disabled { color: var(--hw-muted); border-style: dashed; cursor: not-allowed; }
 .hw-error { color: var(--hw-red); margin: 6px 0; }
-.hw-tests { list-style: none; margin: 6px 0 0; padding: 0; }
-.hw-tests li { margin: 4px 0; }
 .hw-ok { color: var(--hw-green); }
+
+/* ---- motion: only when the user has not asked for reduced motion, and only with effects on ---- */
+/* A slow stutter, like a failing bulb: two quick dips, then a longer one, then steady. */
+@keyframes hw-flicker {
+  0%, 20%, 25%, 29%, 58%, 68%, 100% { opacity: var(--ghost-opacity, 1); }
+  22%, 27%, 62%, 64% { opacity: calc(var(--ghost-opacity, 1) * var(--flicker-dip)); }
+}
+@keyframes hw-glow {
+  0%, 20%, 25%, 29%, 58%, 68%, 100% { opacity: 1; }
+  22%, 27%, 62%, 64% { opacity: var(--glow-dip); }
+}
+@keyframes hw-fog { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+@keyframes hw-drift { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-effects="on"]:not([data-intensity="calm"]) .hw-ghost-card.hw-possessed .hw-ghost-emoji { animation: hw-flicker 2.4s infinite; }
+  [data-effects="on"]:not([data-intensity="calm"]) .hw-ghost-card.hw-possessed::before { animation: hw-glow 2.4s infinite; }
+  [data-effects="on"]:not([data-intensity="calm"]) .hw-fog { animation: hw-fog 14s ease-in-out infinite alternate; }
+  [data-effects="on"][data-intensity="possessed"] .hw-ghost-card.hw-haunted .hw-ghost-emoji { animation: hw-drift 5s ease-in-out infinite alternate; }
+  [data-effects="on"][data-intensity="possessed"] .hw-ghost-card.hw-possessed .hw-ghost-emoji { animation: hw-flicker 1.8s infinite, hw-drift 5s ease-in-out infinite alternate; }
+}

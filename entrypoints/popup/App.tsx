@@ -9,6 +9,8 @@ import { loadGhosts } from '../../src/chrome/loadGhosts';
 import GhostCard from '../../src/components/GhostCard';
 import HauntMeter from '../../src/components/HauntMeter';
 import GhostFilter from '../../src/components/GhostFilter';
+import HauntControls from '../../src/components/HauntControls';
+import { useHaunt } from '../../src/components/useHaunt';
 type Filter = 'all' | 'wraith' | 'specter' | 'poltergeist' | 'shade';
 export default function App() {
   const [ghosts, setGhosts] = useState<GhostTab[]>([]);
@@ -16,6 +18,7 @@ export default function App() {
   const [undoNotice, setUndoNotice] = useState<string | null>(null);
   const [isDemo, setIsDemo] = useState(false);
   const [loading, setLoading] = useState(true);
+  const haunt = useHaunt();
   const [summaries, setSummaries] = useState<Map<number, SummaryResult>>(new Map());
   async function load() {
     try {
@@ -94,11 +97,13 @@ export default function App() {
   }
 
   return (
-    <main className="hw-popup" data-intensity="spooky">
+    <main className="hw-popup" data-intensity={haunt.intensity} data-effects={haunt.effects ? 'on' : 'off'}>
       <header className="hw-header">
+        <div className="hw-fog" aria-hidden="true" />
         <h1>👻 Haunted Tabs</h1>
         <p>{loading ? 'Summoning ghosts…' : `${ghosts.length} ghosts in this browser`}</p>
         <HauntMeter value={avgHaunt} label="Average haunt" />
+        <HauntControls {...haunt} />
       </header>
       {isDemo && <div className="hw-notice" role="note">Demo mode — 12 sample ghosts, no key needed</div>}
       {undoNotice && <div className="hw-notice" role="status">{undoNotice}</div>}

@@ -21,9 +21,9 @@
 - [ ] 4.3 Séance digest drafted by AI when a key is set, rule-based otherwise.
 
 ## Phase 5 — Haunting UI (Nov 27–28) — prompt 05
-- [ ] 5.1 Tokens, opacity mapping, flicker (possessed only), fog.
-- [ ] 5.2 Intensity slider + effects-off toggle + reduced-motion.
-- [ ] 5.3 Content script stays opt-in / disabled by default.
+- [ ] 5.1 Tokens, opacity mapping (emoji, title, card fill), flicker (possessed only, emoji + glow), fog (header only).
+- [ ] 5.2 Intensity slider + effects-off toggle in the popup header + reduced-motion; AA contrast test.
+- [ ] 5.3 Content script stays opt-in / disabled by default; Settings says page haunting is off.
 
 ## Phase 6 — Archive + undo (Nov 28) — prompt 06
 - [ ] 6.1 Archive saves to `chrome.storage.local` and closes the tab.

@@ -30,7 +30,12 @@
 
 ## R6 — Haunting UI
 - Dark midnight palette, pumpkin + violet, ghost opacity = haunt score, flicker only on possessed (80+), intensity slider Calm/Spooky/Possessed, effects-off toggle, `prefers-reduced-motion` respected.
-- Acceptance: a judge can rank ghosts by urgency from visuals alone; with effects off or reduced motion, all text is fully legible and all buttons work.
+- Opacity fades the ghost emoji, the title and the card fill. The haunt score, meta line, summary and source label are never faded, so text keeps WCAG AA contrast at every level. Buttons are never faded. Flicker pulses the emoji and a glow only, never the text.
+- The intensity slider (Calm / Spooky / Possessed) and an effects-off toggle sit in the popup header. Calm = colours only, no opacity fade, no flicker, no fog. Spooky = opacity + possessed flicker + light fog. Possessed = stronger flicker + stronger fog + emoji drift. Effects off = none of the motion or fade. Intensity changes never change data, order or actions.
+- Every card has a static coloured edge bar for its haunt level (green calm, amber eerie, orange haunted, red possessed) in all three intensities; it is the only thing that distinguishes Calm from effects-off, and it is removed when effects are off.
+- Fog appears only in the header / Graveyard header, behind content, with `pointer-events: none`.
+- Ghost type is labelled in text. Settings state that page haunting (content script) is off.
+- Acceptance: a judge can rank ghosts by urgency from visuals alone; with effects off or reduced motion, all text is fully legible and all buttons work; contrast of every text/surface pair, including the faded title at 0.55, is at least 4.5:1.
 
 ## R7 — Demo mode and web demo
 - Popup and `demo/index.html` work with no key and no login, using 12 sample ghosts.

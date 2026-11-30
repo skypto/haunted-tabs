@@ -3,6 +3,7 @@
 // effects never block function (see .kiro/steering/design-theme.md).
 import type { GhostTab } from '../lib/ghosts';
 import type { SummarySource } from '../lib/ai';
+import { ghostOpacity } from '../lib/haunt-visuals';
 
 const TYPE_LABEL: Record<GhostTab['type'], string> = {
   wraith: '👻 Wraith',
@@ -30,13 +31,14 @@ export default function GhostCard({
   onExorcise: () => void;
   onArchive?: () => void;
 }) {
-  const opacity = ghost.score >= 80 ? 0.55 : ghost.score >= 55 ? 0.7 : ghost.score >= 30 ? 0.85 : 1;
+  // Raw value only; haunted.css decides whether it applies (Calm and effects-off force 1).
+  const opacity = ghostOpacity(ghost.score);
   return (
     <article
       className={`hw-ghost-card hw-${ghost.hauntLevel}`}
       data-ghost-type={ghost.type}
       data-haunt={ghost.score}
-      style={{ ['--ghost-opacity' as string]: opacity }}
+      style={{ ['--ghost-opacity-raw' as string]: opacity }}
     >
       <span className="hw-ghost-emoji" aria-hidden="true">{TYPE_EMOJI[ghost.type]}</span>
       <div className="hw-ghost-body">
