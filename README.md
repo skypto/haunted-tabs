@@ -51,7 +51,7 @@ WXT 0.20.x · React 19 · TypeScript · Tailwind CSS v4 · Vite · Vitest + fast
 
 ## Project structure
 ```
-entrypoints/  background.ts, popup/, sidepanel/, content.ts (opt-in)
+entrypoints/  background.ts, sidepanel/ (the whole UI, opens on icon click), content.ts (opt-in)
 src/lib/      ghosts.ts (scoring), ai.ts + ai/ (on-device AI), summary-rules.ts (rule-based), storage.ts, demo-data.ts
 src/components/  GhostCard, HauntMeter, GhostFilter
 src/styles/   haunted.css (tokens, fog, flicker, reduced-motion)

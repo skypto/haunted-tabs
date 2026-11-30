@@ -66,9 +66,14 @@ async function openPage(url, size) {
     return r.result?.result?.value;
   };
   const shot = async (name) => { if (!SHOTS) return; const r = await cdp('Page.captureScreenshot', { format: 'png' }, sessionId); writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(r.result.data, 'base64')); };
-  return { ev, shot, close: () => cdp('Target.closeTarget', { targetId }) };
+  const press = async (key, vk) => {
+    for (const type of ['keyDown', 'keyUp']) await cdp('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: vk }, sessionId);
+    await sleep(250);
+  };
+  return { ev, shot, press, close: () => cdp('Target.closeTarget', { targetId }) };
 }
 
+const helper0 = (p) => p.ev(`chrome.storage.local.get('settings').then(o=>o.settings)`);
 let pass = 0, fail = 0;
 const check = (name, ok, extra = '') => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? '  ' + extra : ''}`); ok ? pass++ : fail++; };
 const text = (p) => p.ev('document.body.innerText');
@@ -103,20 +108,41 @@ for (const w of [320, 520]) {
   await p.close();
 }
 
-console.log('== Tabs and Settings');
+console.log('== Tabs (keyboard) and Settings');
+await panel.ev(`document.querySelector('[role=tab][aria-selected=true]').focus()`);
+await panel.press('ArrowRight', 39);
+check('ArrowRight moves to Séance and keeps focus on the tab', (await panel.ev(`document.activeElement.getAttribute('role')==='tab' && document.activeElement.textContent.startsWith('Séance') && document.activeElement.getAttribute('aria-selected')==='true'`)) === true);
+await panel.press('End', 35);
+check('End jumps to Graveyard', (await panel.ev(`document.activeElement.textContent.startsWith('Graveyard')`)) === true);
+await panel.press('Home', 36);
+check('Home jumps back to Haunted', (await panel.ev(`document.activeElement.textContent.startsWith('Haunted')`)) === true);
+check('only the selected tab is in the tab order', (await panel.ev(`[...document.querySelectorAll('[role=tab]')].filter(t=>t.tabIndex===0).length`)) === 1);
 check('click Séance', (await click(panel, '[role=tab]', 'Séance')) === 'ok'); await sleep(500);
 let t = await text(panel);
-check('Séance shows stat tiles that match the Haunted tab', t.includes('Ghosts') && new RegExp(`Ghosts\\s*\\n?\\s*${TITLES.length}`).test(t), '');
+check('Séance shows stat tiles that match the Haunted tab', new RegExp(`Ghosts\\s*\\n?\\s*${TITLES.length}`).test(t));
 await panel.shot('seance');
 check('Graveyard tab shows its empty state', (await click(panel, '[role=tab]', 'Graveyard')) === 'ok' && (await sleep(400), (await text(panel)).includes('Nothing buried yet')));
 await panel.shot('graveyard-empty');
 check('open Settings (gear)', (await click(panel, '.hw-gear')) === 'ok'); await sleep(500);
 t = await text(panel);
 check('Settings has Summaries, Haunt effects, Quick guide, About', ['Summaries', 'Haunt effects', 'Quick guide', 'About'].every((s) => t.includes(s)));
+check('focus moves to the Settings heading', (await panel.ev(`document.activeElement?.id==='hw-settings-title'`)) === true);
 check('Settings explains all four ghost types and that page haunting is off', ['Wraith', 'Specter', 'Poltergeist', 'Shade'].every((s) => t.includes(s)) && /Page haunting.*off/s.test(t));
 check('Settings holds the intensity slider and effects toggle', (await panel.ev(`!!document.querySelector('.hw-settings-view input[type=range]') && !!document.querySelector('.hw-settings-view .hw-effects-toggle')`)) === true);
 await panel.shot('settings');
+// settings still write the same keys and take effect
+await panel.ev(`(()=>{const r=document.querySelector('.hw-settings-view input[type=range]'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(r,'2'); r.dispatchEvent(new Event('input',{bubbles:true})); r.dispatchEvent(new Event('change',{bubbles:true}))})()`); await sleep(500);
+check('intensity slider sets Possessed (saved in settings and on the page)', (await helper0(panel)).intensity === 'possessed' && (await panel.ev(`document.querySelector('main').dataset.intensity`)) === 'possessed');
+await panel.ev(`document.querySelector('.hw-effects-toggle input').click()`); await sleep(500);
+check('effects toggle turns effects off everywhere', (await helper0(panel)).effectsEnabled === false && (await panel.ev(`document.querySelector('main').dataset.effects`)) === 'off');
+await panel.ev(`document.querySelector('.hw-effects-toggle input').click()`); await sleep(300);
+await panel.ev(`(()=>{const r=document.querySelector('.hw-settings-view input[type=range]'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(r,'1'); r.dispatchEvent(new Event('input',{bubbles:true})); r.dispatchEvent(new Event('change',{bubbles:true}))})()`); await sleep(400);
+await panel.ev(`document.querySelectorAll('input[name=summaries]')[1].click()`); await sleep(600);
+const st = await helper0(panel);
+check('Rule-based only saves aiEnabled=false; the saved keys are unchanged', st.aiEnabled === false && Object.keys(st).sort().join() === 'aiAllTabs,aiEnabled,effectsEnabled,intensity,pageContentOptIn', Object.keys(st).sort().join());
+await panel.ev(`document.querySelectorAll('input[name=summaries]')[0].click()`); await sleep(400);
 check('Back returns to the tabs', (await click(panel, '.hw-back')) === 'ok' && (await sleep(400), (await panel.ev(`!!document.querySelector('[role=tablist]')`)) === true));
+check('focus returns to the gear', (await sleep(200), (await panel.ev(`document.activeElement?.classList.contains('hw-gear')`)) === true));
 await click(panel, '[role=tab]', 'Haunted'); await sleep(400);
 
 console.log('== Search and groups');

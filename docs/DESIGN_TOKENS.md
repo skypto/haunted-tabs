@@ -19,7 +19,7 @@
 - Ghost title 13px, meta 11px, summary 12px, source label 10px.
 
 ## Motion
-- Flicker: `hw-flicker` 2.4s, possessed cards only. It pulses the emoji and a red glow, never the text (a dipping title would fail AA mid-flicker). A slow stutter (two quick dips, then a longer one) every 2.4s. Spooky dips to 30% of base, Possessed to 10%. Only cards scoring 80+ flicker.
+- Flicker: `hw-flicker` 2.4s, possessed cards only. It pulses the ghost icon and a red glow, never the text (a dipping title would fail AA mid-flicker). A slow stutter (two quick dips, then a longer one) every 2.4s. Spooky dips to 30% of base, Possessed to 10%. Only cards scoring 80+ flicker.
 - Fog: `hw-fog` slow translate, header / Graveyard only.
 - All motion disabled under `prefers-reduced-motion` and with the effects-off toggle.
 
@@ -29,15 +29,28 @@
 - 55–79 haunted: 0.70
 - 80–100 possessed: 0.55 + flicker
 
-Opacity applies to the ghost emoji, the title and the card fill (the card blends toward the ink background). The meta line (type, domain, age, **haunt score**), summary and source label are never faded, so AA contrast holds even at 0.55. Buttons and action text are never faded.
+Opacity applies to the ghost icon, the title and the card fill (the card blends toward the ink background). The meta line (type, domain, age, **haunt score**), summary and source label are never faded, so AA contrast holds even at 0.55. Buttons and action text are never faded.
 
 ## Intensity
 - **Calm:** colours only (level-coloured edge bar and border), no fade, flicker or fog.
 - **Spooky (default):** opacity + possessed flicker + light fog.
-- **Possessed:** stronger flicker + stronger fog + ghost emoji drift (haunted and possessed cards).
+- **Possessed:** stronger flicker + stronger fog + ghost icon drift (haunted and possessed cards).
 - **Effects off:** no fade, flicker, fog, drift or edge bar; borders and numbers still carry the score.
 - **Edge bar (all intensities, not effects-off):** 6px static left edge on every card: green calm, amber eerie, orange haunted, red possessed.
 - Changing intensity never changes data, order, or actions.
 
 ## Page haunting (content script, opt-in only)
 Disabled by default. When enabled in Settings, a subtle fog overlay (`pointer-events: none`) on the current page. Never reads page content, never blocks clicks.
+
+## Spacing and type scale (R16)
+- Spacing: `--hw-space-1..5` = 4 / 8 / 12 / 16 / 24 px. Type: `--hw-fs-sm` 12, `--hw-fs-md` 13, `--hw-fs-lg` 18, `--hw-fs-xl` 22 (10–11 px only for badges and source labels).
+- No new colours were added by the redesign.
+
+## Side panel layout
+- Header (logo, title, gear top right, one stat line with the average-haunt meter) → tabs **Haunted · Séance · Graveyard** (counts in the labels) → scrolling content → toast bar (below the content, never over buttons).
+- Haunted: sticky toolbar (search, type chips, Banish when there is something to banish), then groups **Possessed 80+ · Haunted 55–79 · Eerie 30–54 · Calm 0–29**, each collapsible. Calm starts collapsed above 8 cards when other groups exist. Group order = score order.
+- Card: icon, title (2-line clamp, full text in tooltip), score badge with level word, meta (type · domain · age), summary, source label, three actions in one row.
+- Settings (gear): Summaries, Haunt effects, Quick guide, About. Designed for 320–640 px wide.
+
+## Ghost icons (R12)
+Inline SVG, 32×32 viewBox: shared body + **type accessory** (Wraith wisp, Specter dashed twin, Poltergeist jolt + tilt, Shade pin on a dark body) + **face by level** (calm smile, eerie wide eyes, haunted hollow eyes + orange glow, possessed slanted eyes + jagged mouth + red glow). Decorative (`aria-hidden`); the type is always written as text. Body contrast ≥ 3:1 at every fade level (tested).
