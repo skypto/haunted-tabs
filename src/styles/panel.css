@@ -97,3 +97,13 @@ html, body { margin: 0; background: var(--hw-ink); }
 .hw-archive-title, .hw-archive-summary { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .hw-archive-title { -webkit-line-clamp: 2; font-size: var(--hw-fs-md); }
 .hw-archive-summary { -webkit-line-clamp: 3; }
+
+/* Compact density (R19). Tighter cards; the type label, score + level word, source label and all
+   three actions stay visible, and buttons keep their 24px minimum target. */
+[data-density="compact"] .hw-ghost-card { gap: 6px; padding: 6px 8px; margin: 6px 0; }
+[data-density="compact"] .hw-ghost-main { gap: 2px; }
+[data-density="compact"] .hw-icon { width: 22px; height: 22px; }
+[data-density="compact"] .hw-ghost-title { -webkit-line-clamp: 1; }
+[data-density="compact"] .hw-ghost-summary { -webkit-line-clamp: 1; }
+[data-density="compact"] .hw-score { flex-direction: row; align-items: baseline; gap: 4px; min-width: 0; padding: 0 6px; }
+[data-density="compact"] .hw-ghost-foot { margin-top: 0; }

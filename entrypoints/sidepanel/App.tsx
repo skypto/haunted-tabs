@@ -1,15 +1,16 @@
 // Haunted Tabs — the whole UI. Clicking the extension icon opens this side panel.
-// Shell: header (gear top right) + tabs (Haunted · Séance · Graveyard) or Settings + toast bar.
+// Shell: header (gear top right) + tabs (Ghosts · Séance · Graveyard) or Settings + toast bar.
 // Works in the real extension and, with the 12 demo ghosts, anywhere chrome.tabs is missing.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DEFAULT_TAB, parseTab, type PanelTab } from '../../src/lib/panel-tabs';
+import { parseTab, type PanelTab } from '../../src/lib/panel-tabs';
 import type { ArchiveEntry } from '../../src/lib/storage';
 import { restoreArchived } from '../../src/chrome/archive';
 import GhostIcon from '../../src/components/GhostIcon';
 import HauntMeter from '../../src/components/HauntMeter';
 import TabBar from '../../src/components/TabBar';
 import ToastBar from '../../src/components/ToastBar';
-import HauntedView from '../../src/components/HauntedView';
+import GhostsView from '../../src/components/GhostsView';
+import { usePanelState } from '../../src/components/usePanelState';
 import { focusGhost } from '../../src/chrome/actions';
 import SeanceView from '../../src/components/SeanceView';
 import GraveyardView from '../../src/components/GraveyardView';
@@ -27,7 +28,11 @@ export default function App() {
   const g = useGhosts();
   const { archive, reload } = useArchive();
   const undo = useUndo();
-  const [tab, setTab] = useState<PanelTab>(() => parseTab(params.get('tab') ?? DEFAULT_TAB));
+  const panel = usePanelState();
+  // ?tab= in the URL (demos, tests) wins over the remembered tab.
+  const [tabOverride, setTabOverride] = useState<PanelTab | null>(() => (params.has('tab') ? parseTab(params.get('tab')) : null));
+  const tab: PanelTab = tabOverride ?? panel.state.tab;
+  const setTab = (t: PanelTab) => { setTabOverride(t); panel.update({ tab: t }); };
   const [settingsOpen, setSettingsOpen] = useState(() => params.get('view') === 'settings');
   const [notice, setNotice] = useState('');
   const [removed, setRemoved] = useState<ArchiveEntry | null>(null);
@@ -60,7 +65,7 @@ export default function App() {
   const avg = useMemo(() => (g.ghosts.length ? Math.round(g.ghosts.reduce((s, x) => s + x.score, 0) / g.ghosts.length) : 0), [g.ghosts]);
 
   return (
-    <main className="hw-shell hw-sidepanel" data-intensity={haunt.intensity} data-effects={haunt.effects ? 'on' : 'off'}>
+    <main className="hw-shell hw-sidepanel" data-intensity={haunt.intensity} data-effects={haunt.effects ? 'on' : 'off'} data-density={panel.state.density}>
       <header className="hw-header">
         <div className="hw-fog" aria-hidden="true" />
         <div className="hw-header-row">
@@ -75,14 +80,15 @@ export default function App() {
         </div>
       </header>
 
-      {settingsOpen ? (
-        <div className="hw-content"><SettingsView haunt={haunt} onBack={closeSettings} /></div>
+      {!panel.ready ? null : settingsOpen ? (
+        <div className="hw-content"><SettingsView haunt={haunt} onBack={closeSettings} density={panel.state.density} setDensity={(density) => panel.update({ density })} /></div>
       ) : (
         <>
-          <TabBar value={tab} onChange={setTab} counts={{ haunted: g.loading ? null : g.ghosts.length, seance: null, graveyard: archive.length }} />
+          <TabBar value={tab} onChange={setTab} counts={{ ghosts: g.loading ? null : g.ghosts.length, seance: null, graveyard: archive.length }} />
           <div className="hw-content">
-            {tab === 'haunted' && (
-              <HauntedView ghosts={g.ghosts} loading={g.loading} isDemo={g.isDemo} summaries={g.summaries} removeLocal={g.removeLocal} notify={notify} />
+            {tab === 'ghosts' && (
+              <GhostsView ghosts={g.ghosts} loading={g.loading} isDemo={g.isDemo} summaries={g.summaries} removeLocal={g.removeLocal} notify={notify}
+                filter={panel.state.filter} setFilter={(filter) => panel.update({ filter })} open={panel.state.open} setOpen={(open) => panel.update({ open })} />
             )}
             {tab === 'seance' && <SeanceView ghosts={g.ghosts} isDemo={g.isDemo} digest={digest} onResurrect={(x) => void focusGhost(x)} />}
             {tab === 'graveyard' && <GraveyardView archive={archive} onRemoved={setRemoved} onReload={reload} notify={notify} />}

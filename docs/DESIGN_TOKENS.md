@@ -47,10 +47,10 @@ Disabled by default. When enabled in Settings, a subtle fog overlay (`pointer-ev
 - No new colours were added by the redesign.
 
 ## Side panel layout
-- Header (logo, title, gear top right, one stat line with the average-haunt meter) → tabs **Haunted · Séance · Graveyard** (counts in the labels) → scrolling content → toast bar (below the content, never over buttons).
-- Haunted: sticky toolbar (search, type chips, Banish when there is something to banish), then groups **Possessed 80+ · Haunted 55–79 · Eerie 30–54 · Calm 0–29**, each collapsible. Calm starts collapsed above 8 cards when other groups exist. Group order = score order.
+- Header (logo, title, gear top right, one stat line with the average-haunt meter) → tabs **Ghosts · Séance · Graveyard** (counts in the labels) → scrolling content → toast bar (below the content, never over buttons).
+- Ghosts: sticky toolbar (search, type chips, Banish when there is something to banish), then groups **Possessed 80+ · Haunted 55–79 · Eerie 30–54 · Calm 0–29**, each collapsible. Calm starts collapsed above 8 cards when other groups exist. Group order = score order.
 - Card: icon, title (2-line clamp, full text in tooltip), score badge with level word, meta (type · domain · age), summary, source label, three actions in one row.
-- Settings (gear): Summaries, Haunt effects, Quick guide, About. Designed for 320–640 px wide.
+- Settings (gear): Summaries, Haunt effects, Display (Comfortable / Compact), Quick guide, About. Designed for 320–640 px wide.
 
 ## Ghost icons (R12)
 Inline SVG, 32×32 viewBox: shared body + **type accessory** (Wraith wisp, Specter dashed twin, Poltergeist jolt + tilt, Shade pin on a dark body) + **face by level** (calm smile, eerie wide eyes, haunted hollow eyes + orange glow, possessed slanted eyes + jagged mouth + red glow). Decorative (`aria-hidden`); the type is always written as text. Body contrast ≥ 3:1 at every fade level (tested).

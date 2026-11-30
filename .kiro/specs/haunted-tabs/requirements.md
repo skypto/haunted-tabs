@@ -1,14 +1,16 @@
 # Requirements — Haunted Tabs
 
 ## R1 — Ghost list (side panel)
-- Clicking the extension icon opens the side panel (no popup). The panel has three tabs, in this order: **Haunted · Séance · Graveyard**, and opens on Haunted. A gear button at the top right opens Settings.
-- The Haunted tab lists all open tabs in the current browser, sorted by haunt score descending, and stays live while the panel is open (tabs opening, closing and changing update the list).
+- Clicking the extension icon opens the side panel (no popup). The panel has three tabs, in this order: **Ghosts · Séance · Graveyard**, and opens on Ghosts (the level "Haunted 55–79" keeps its name; only the tab was renamed to avoid the clash). A gear button at the top right opens Settings.
+- The Ghosts tab lists all open tabs in the current browser, sorted by haunt score descending, and stays live while the panel is open (tabs opening, closing and changing update the list).
 - Each card shows: ghost icon, title (up to two lines, full title and URL on hover), type label in text, domain, age, haunt score 0–100 with its level word, one-line summary, summary source (AI / rule-based), and the actions Resurrect, Exorcise, Archive.
 - The list is grouped by haunt level (Possessed 80+, Haunted 55–79, Eerie 30–54, Calm 0–29) with a count per group; groups are collapsible and the Calm group starts collapsed when it has more than 8 cards and other groups exist (if every tab is calm the list stays open). Grouping never changes the order: the on-screen order equals the flat score-sorted order.
+- The panel remembers your place: the last tab, which score-band groups you opened or collapsed, and the type filter come back when you reopen it (not the search text, and not Settings). `?tab=` in the page URL overrides the remembered tab for demos and tests. Nothing here changes data, order or actions.
+- Settings has a Display section with **Comfortable** (default) and **Compact**. Compact tightens the cards (one-line title and summary, smaller icon, smaller badge) but never hides the type label, the score and its level word, the source label or any of the three actions. The choice is remembered.
 - A search box filters by title, domain or summary and combines with the type filter. The filter row and the Banish button stay pinned while scrolling.
 - The two classifications are labelled: the chips are **Type** (what kind of ghost: Wraith, Specter, Poltergeist, Shade) and the groups are **score bands** (how urgent: Possessed, Haunted, Eerie, Calm, each showing its score range).
 - "Banish all duplicates (N)" is always visible. It is disabled, with a muted dashed style and a hint, when N is 0, so the user can always see that the feature exists.
-- Acceptance: with 12 demo tabs, the Haunted tab shows 12 cards, highest-scored first.
+- Acceptance: with 12 demo tabs, the Ghosts tab shows 12 cards, highest-scored first.
 - Chrome-internal pages are not ghosts and are excluded from counts, digest, and scores.
 
 ## R2 — Ghost types and scoring
@@ -27,10 +29,10 @@
 - Acceptance: removing an archive entry needs a confirmation, deletes only that entry, and Undo within 10s restores it; each action works in the loaded extension; an archived tab appears in the Graveyard as "Archived (1)" and its tab closes; an exorcised tab, or a whole banished group, can be restored from the Graveyard undo button within 30s; Resurrect from the Graveyard opens a new tab (or focuses the already-open one) and the entry remains.
 
 ## R4 — Séance and Graveyard (side panel tabs)
-- **Séance** is laid out as readable sections, not one compressed block: At a glance (stat tiles), By type, By urgency (score bands), The reading (the AI-drafted or rule-based digest text in comfortable type, with its source label), Oldest ghost (title, site, age, score, with Resurrect) and Suggested next steps (derived from the same counts). All numbers come from the same data as the Haunted tab.
+- **Séance** is laid out as readable sections, not one compressed block: At a glance (stat tiles), By type, By urgency (score bands), The reading (the AI-drafted or rule-based digest text in comfortable type, with its source label), Oldest ghost (title, site, age, score, with Resurrect) and Suggested next steps (derived from the same counts). All numbers come from the same data as the Ghosts tab.
 - The digest text is stable: it changes only when its facts change, and never flips between AI and rule-based while the tab list refreshes in the background.
 - **Graveyard** shows archived tabs (Resurrect / Remove) and is labelled with its count. Every tab has a designed empty state.
-- Acceptance: archiving a tab makes it appear in the Graveyard as "Archived (1)"; the Séance numbers match the Haunted tab.
+- Acceptance: archiving a tab makes it appear in the Graveyard as "Archived (1)"; the Séance numbers match the Ghosts tab.
 
 ## R5 — Summaries: on-device AI + rule-based
 - Provider order: Chrome built-in AI (on-device, optional, user can switch it off) first; rule-based fallback always. No cloud AI, no API key, no network. One batched on-device call per refresh, title/URL/domain only.
@@ -42,7 +44,7 @@
 ## R6 — Haunting UI
 - Dark midnight palette, pumpkin + violet, ghost opacity = haunt score, flicker only on possessed (80+), intensity slider Calm/Spooky/Possessed, effects-off toggle, `prefers-reduced-motion` respected.
 - Opacity fades the ghost emoji, the title and the card fill. The haunt score, meta line, summary and source label are never faded, so text keeps WCAG AA contrast at every level. Buttons are never faded. Flicker pulses the emoji and a glow only, never the text.
-- Settings (gear, top right) contains, in this order: Summaries (Local AI vs rule-based, coverage, status, Download, Test connection, the method notice), Haunt effects (the intensity slider Calm / Spooky / Possessed and the effects-off toggle), a quick guide to the four ghost types and the haunt levels, and an About note that page haunting is off. Calm = colours only, no opacity fade, no flicker, no fog. Spooky = opacity + possessed flicker + light fog. Possessed = stronger flicker + stronger fog + emoji drift. Effects off = none of the motion or fade. Intensity changes never change data, order or actions.
+- Settings (gear, top right) contains, in this order: Summaries (Local AI vs rule-based, coverage, status, Download, Test connection, the method notice), Haunt effects (the intensity slider Calm / Spooky / Possessed and the effects-off toggle), Display (Comfortable / Compact), a quick guide to the four ghost types and the haunt levels, and an About note that page haunting is off. Calm = colours only, no opacity fade, no flicker, no fog. Spooky = opacity + possessed flicker + light fog. Possessed = stronger flicker + stronger fog + emoji drift. Effects off = none of the motion or fade. Intensity changes never change data, order or actions.
 - Every card has a static coloured edge bar for its haunt level (green calm, amber eerie, orange haunted, red possessed) in all three intensities; it is the only thing that distinguishes Calm from effects-off, and it is removed when effects are off.
 - Fog appears only in the header / Graveyard header, behind content, with `pointer-events: none`.
 - Ghost type is labelled in text. Settings state that page haunting (content script) is off.

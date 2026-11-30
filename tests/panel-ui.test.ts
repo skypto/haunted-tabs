@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { scoreTab, sortGhosts, type GhostTab, type RawTabInput } from '../src/lib/ghosts';
 import { DEFAULT_TAB, PANEL_TABS, moveTab, parseTab } from '../src/lib/panel-tabs';
+import { DEFAULT_PANEL_STATE, normalizePanelState } from '../src/lib/panel-state';
 import { CALM_COLLAPSE_THRESHOLD, defaultCollapsed, groupByLevel } from '../src/lib/group-ghosts';
 import { matchesQuery } from '../src/lib/ghost-search';
 import { pickBanishable } from '../src/lib/banish';
@@ -18,22 +19,23 @@ function ghosts(raws: Partial<RawTabInput>[]): GhostTab[] {
 }
 
 describe('panel tabs', () => {
-  it('are Haunted · Séance · Graveyard and open on Haunted', () => {
-    expect(PANEL_TABS.map((t) => t.label)).toEqual(['Haunted', 'Séance', 'Graveyard']);
-    expect(DEFAULT_TAB).toBe('haunted');
+  it('are Ghosts · Séance · Graveyard and open on Ghosts', () => {
+    expect(PANEL_TABS.map((t) => t.label)).toEqual(['Ghosts', 'Séance', 'Graveyard']);
+    expect(DEFAULT_TAB).toBe('ghosts');
   });
-  it('parseTab accepts known ids and falls back to Haunted', () => {
+  it('parseTab accepts known ids, still accepts the old name "haunted", and falls back to Ghosts', () => {
+    expect(parseTab('haunted')).toBe('ghosts');
     expect(parseTab('seance')).toBe('seance');
     expect(parseTab('graveyard')).toBe('graveyard');
-    expect(parseTab('nonsense')).toBe('haunted');
-    expect(parseTab(null)).toBe('haunted');
-    expect(parseTab(undefined)).toBe('haunted');
+    expect(parseTab('nonsense')).toBe('ghosts');
+    expect(parseTab(null)).toBe('ghosts');
+    expect(parseTab(undefined)).toBe('ghosts');
   });
   it('arrow keys wrap, Home/End jump, other keys do nothing', () => {
-    expect(moveTab('haunted', 'ArrowRight')).toBe('seance');
-    expect(moveTab('graveyard', 'ArrowRight')).toBe('haunted');
-    expect(moveTab('haunted', 'ArrowLeft')).toBe('graveyard');
-    expect(moveTab('seance', 'Home')).toBe('haunted');
+    expect(moveTab('ghosts', 'ArrowRight')).toBe('seance');
+    expect(moveTab('graveyard', 'ArrowRight')).toBe('ghosts');
+    expect(moveTab('ghosts', 'ArrowLeft')).toBe('graveyard');
+    expect(moveTab('seance', 'Home')).toBe('ghosts');
     expect(moveTab('seance', 'End')).toBe('graveyard');
     expect(moveTab('seance', 'Enter')).toBeNull();
   });
@@ -137,5 +139,35 @@ describe('digest sentence', () => {
     expect(text).not.toContain(long);
     expect(text).toContain('…');
     expect(text).toContain('You have 1 ghost');
+  });
+});
+
+describe('remembered panel state (R20) and density (R19)', () => {
+  it('defaults: Ghosts tab, all types, nothing overridden, comfortable', () => {
+    expect(normalizePanelState(undefined)).toEqual(DEFAULT_PANEL_STATE);
+    expect(DEFAULT_PANEL_STATE).toEqual({ tab: 'ghosts', filter: 'all', open: {}, density: 'comfortable' });
+  });
+  it('keeps valid values', () => {
+    const s = normalizePanelState({ tab: 'seance', filter: 'specter', open: { calm: true, haunted: false }, density: 'compact' });
+    expect(s).toEqual({ tab: 'seance', filter: 'specter', open: { calm: true, haunted: false }, density: 'compact' });
+  });
+  it('an old saved tab name still works', () => {
+    expect(normalizePanelState({ tab: 'haunted' }).tab).toBe('ghosts');
+  });
+  it('drops anything invalid instead of breaking the panel', () => {
+    const s = normalizePanelState({ tab: 42, filter: 'dragon', open: { calm: 'yes', nonsense: true }, density: 'huge', extra: 1 });
+    expect(s).toEqual(DEFAULT_PANEL_STATE);
+    expect(normalizePanelState('garbage')).toEqual(DEFAULT_PANEL_STATE);
+    expect(normalizePanelState(null)).toEqual(DEFAULT_PANEL_STATE);
+  });
+  it('never stores the search text or the Settings view', () => {
+    const keys = Object.keys(normalizePanelState({ query: 'secret', settingsOpen: true }));
+    expect(keys.sort()).toEqual(['density', 'filter', 'open', 'tab']);
+  });
+  it('property: any junk input normalises to a valid state', () => {
+    fc.assert(fc.property(fc.anything(), (x) => {
+      const s = normalizePanelState(x);
+      return ['ghosts', 'seance', 'graveyard'].includes(s.tab) && ['all', 'wraith', 'specter', 'poltergeist', 'shade'].includes(s.filter) && ['comfortable', 'compact'].includes(s.density);
+    }));
   });
 });

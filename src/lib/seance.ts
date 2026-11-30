@@ -1,4 +1,4 @@
-// Séance numbers and suggestions, derived from the same ghost list as the Haunted tab.
+// Séance numbers and suggestions, derived from the same ghost list as the Ghosts tab.
 // Pure and rule-based: the AI only drafts the "reading"; these facts never come from a model.
 import type { GhostTab } from './ghosts';
 import { pickBanishable } from './banish';
@@ -35,7 +35,7 @@ export function seanceSuggestions(ghosts: GhostTab[]): string[] {
   const s = seanceStats(ghosts);
   const out: string[] = [];
   const banish = pickBanishable(ghosts).length;
-  if (banish > 0) out.push(`Banish ${plural(banish, 'duplicate tab', 'duplicate tabs')} from the Haunted tab. One copy of each page is kept, and you can undo for 30 seconds.`);
+  if (banish > 0) out.push(`Banish ${plural(banish, 'duplicate tab', 'duplicate tabs')} from the Ghosts tab. One copy of each page is kept, and you can undo for 30 seconds.`);
   if (s.byLevel.possessed > 0) out.push(`${plural(s.byLevel.possessed, 'tab is', 'tabs are')} possessed (score 80+). Resurrect or archive ${s.byLevel.possessed === 1 ? 'it' : 'them'} first.`);
   if (s.byLevel.haunted > 0) out.push(`${plural(s.byLevel.haunted, 'tab is', 'tabs are')} haunted (score 55–79) and going stale. Skim for anything you still need.`);
   if (s.byType.poltergeist > 0) out.push(`${plural(s.byType.poltergeist, 'tab is', 'tabs are')} playing sound. Find ${s.byType.poltergeist === 1 ? 'it' : 'them'} and pause or close.`);

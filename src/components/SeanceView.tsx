@@ -1,6 +1,6 @@
 // The Séance tab, laid out as readable sections instead of one compressed block:
 // At a glance · By type · By urgency · The reading · Oldest ghost · Suggested next steps.
-// Numbers and suggestions are computed from the same ghost list as the Haunted tab; only
+// Numbers and suggestions are computed from the same ghost list as the Ghosts tab; only
 // "The reading" can be drafted by the on-device AI, and its source is always shown.
 import type { GhostTab } from '../lib/ghosts';
 import type { DigestInfo } from '../lib/ai/refresh';

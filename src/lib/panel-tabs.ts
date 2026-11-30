@@ -1,14 +1,15 @@
 // Side panel tabs. Pure, so tab order, default and keyboard movement are testable.
-export type PanelTab = 'haunted' | 'seance' | 'graveyard';
+export type PanelTab = 'ghosts' | 'seance' | 'graveyard';
 export const PANEL_TABS: { id: PanelTab; label: string }[] = [
-  { id: 'haunted', label: 'Haunted' },
+  { id: 'ghosts', label: 'Ghosts' },
   { id: 'seance', label: 'Séance' },
   { id: 'graveyard', label: 'Graveyard' },
 ];
-export const DEFAULT_TAB: PanelTab = 'haunted';
+export const DEFAULT_TAB: PanelTab = 'ghosts';
 
-/** Unknown or missing values fall back to Haunted. */
+/** Unknown or missing values fall back to Ghosts. 'haunted' is the old name of the first tab and still works. */
 export function parseTab(value: string | null | undefined): PanelTab {
+  if (value === 'haunted') return 'ghosts';
   return PANEL_TABS.find((t) => t.id === value)?.id ?? DEFAULT_TAB;
 }
 /** Arrow / Home / End keys move between tabs (wrapping), as the ARIA tabs pattern expects. */

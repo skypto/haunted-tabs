@@ -1,4 +1,4 @@
-// The Haunted tab: toolbar (search, type filter, Banish) pinned on top, then the ghost list
+// The Ghosts tab: toolbar (search, type filter, Banish) pinned on top, then the ghost list
 // grouped by haunt level. Grouping is by score band, so the order is the same as the flat list.
 import { useMemo, useState } from 'react';
 import type { GhostTab } from '../lib/ghosts';
@@ -13,8 +13,8 @@ import GhostCard from './GhostCard';
 import GhostFilter, { type GhostFilterValue } from './GhostFilter';
 import EmptyState from './EmptyState';
 
-export default function HauntedView({
-  ghosts, loading, isDemo, summaries, removeLocal, notify,
+export default function GhostsView({
+  ghosts, loading, isDemo, summaries, removeLocal, notify, filter, setFilter, open, setOpen,
 }: {
   ghosts: GhostTab[];
   loading: boolean;
@@ -22,11 +22,14 @@ export default function HauntedView({
   summaries: Map<number, SummaryResult>;
   removeLocal: (id: number) => void;
   notify: (text: string) => void;
+  /** Remembered between openings (panel state). */
+  filter: GhostFilterValue;
+  setFilter: (f: GhostFilterValue) => void;
+  open: Partial<Record<HauntLevel, boolean>>;
+  setOpen: (o: Partial<Record<HauntLevel, boolean>>) => void;
 }) {
-  const [filter, setFilter] = useState<GhostFilterValue>('all');
   const [query, setQuery] = useState('');
   const [confirmBanish, setConfirmBanish] = useState(false);
-  const [open, setOpen] = useState<Partial<Record<HauntLevel, boolean>>>({}); // user overrides of the default collapse
 
   const summaryOf = (g: GhostTab): SummaryResult => summaries.get(g.id) ?? ruleResult(g, ghosts);
   const banishable = useMemo(() => pickBanishable(ghosts), [ghosts]);
@@ -59,7 +62,7 @@ export default function HauntedView({
   }
 
   return (
-    <div id="hw-panel-haunted" role="tabpanel" aria-labelledby="hw-tab-haunted">
+    <div id="hw-panel-ghosts" role="tabpanel" aria-labelledby="hw-tab-ghosts">
       <div className="hw-toolbar">
         <div className="hw-search">
           <input type="search" aria-label="Search ghosts" placeholder="Search title, site or summary" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -93,7 +96,7 @@ export default function HauntedView({
         return (
           <section key={gr.level} className="hw-group" aria-label={`${gr.label} ghosts`}>
             <h3 className="hw-group-head">
-              <button aria-expanded={!collapsed} aria-controls={`hw-group-${gr.level}`} onClick={() => setOpen((o) => ({ ...o, [gr.level]: collapsed }))}>
+              <button aria-expanded={!collapsed} aria-controls={`hw-group-${gr.level}`} onClick={() => setOpen({ ...open, [gr.level]: collapsed })}>
                 <span className={`hw-group-dot hw-dot-${gr.level}`} aria-hidden="true" />
                 {gr.label} <span className="hw-muted">score {gr.range}</span>
                 <span className="hw-group-count">{gr.ghosts.length}</span>

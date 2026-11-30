@@ -1,10 +1,10 @@
 // GhostFilter — one row of filter chips by ghost type, with counts. Zero-count chips stay
 // readable but look quiet (dashed border, muted text), never faded by opacity.
-import type { GhostType } from '../lib/ghosts';
+import type { FilterValue } from '../lib/panel-state';
 import { TYPE_INFO, TYPE_ORDER } from '../lib/ghost-info';
 import GhostIcon from './GhostIcon';
 
-export type GhostFilterValue = 'all' | GhostType;
+export type GhostFilterValue = FilterValue;
 export default function GhostFilter({
   value, onChange, counts,
 }: {

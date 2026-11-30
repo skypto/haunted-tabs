@@ -83,3 +83,22 @@ describe('SVG ghost contrast (non-text graphics need 3:1)', () => {
     expect(contrast(muted, surface2)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe('compact density never hides what the design requires', () => {
+  const compact = rules.filter(([sel]) => sel.includes('[data-density="compact"]'));
+  it('has compact rules, none of which hide the type label, score, source label, summary or actions', () => {
+    expect(compact.length).toBeGreaterThan(3);
+    for (const [sel, body] of compact) {
+      expect(body, sel).not.toMatch(/display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:|font-size\s*:\s*([0-9]|10)px/);
+    }
+  });
+  it('titles and summaries shrink to one line, they are not removed', () => {
+    const t = compact.filter(([s]) => s.includes('.hw-ghost-title')).map(([, b]) => b).join(';');
+    const m = compact.filter(([s]) => s.includes('.hw-ghost-summary')).map(([, b]) => b).join(';');
+    expect(t).toMatch(/-webkit-line-clamp:\s*1/);
+    expect(m).toMatch(/-webkit-line-clamp:\s*1/);
+  });
+  it('does not touch the action buttons at all (they keep their 24px target)', () => {
+    expect(compact.some(([s]) => /button|hw-ghost-actions/.test(s))).toBe(false);
+  });
+});

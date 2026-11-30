@@ -99,13 +99,13 @@ console.log('== Layout (400x900)');
 await sleep(800);
 const m = await panel.ev(`(()=>{const cards=[...document.querySelectorAll('.hw-ghost-card')]; const top=cards[0]?.getBoundingClientRect().top; const vis=cards.filter(c=>{const r=c.getBoundingClientRect(); return r.top>=0&&r.bottom<=innerHeight}).length; const tr=cards.filter(c=>{const t=c.querySelector('.hw-ghost-title'); return t.scrollHeight>t.clientHeight+1}).length; const h=cards.map(c=>c.getBoundingClientRect().height); return {cards:cards.length, firstCardTop:Math.round(top), fullyVisible:vis, clampedTitles:tr, avgH:Math.round(h.reduce((a,b)=>a+b,0)/h.length), overflowX:document.documentElement.scrollWidth>innerWidth, tabs:[...document.querySelectorAll('[role=tab]')].map(t=>t.textContent.trim()), active:document.querySelector('[role=tab][aria-selected=true]')?.textContent.trim()}})()`);
 console.log('   metrics:', JSON.stringify(m));
-check('opens on the Haunted tab; tabs are Haunted · Séance · Graveyard', m.active?.startsWith('Haunted') && m.tabs.map((t) => t.replace(/\d+$/, '')).join('|') === 'Haunted|Séance|Graveyard');
+check('opens on the Ghosts tab; tabs are Ghosts · Séance · Graveyard', m.active?.startsWith('Ghosts') && m.tabs.map((t) => t.replace(/\d+$/, '')).join('|') === 'Ghosts|Séance|Graveyard');
 check('all 37 ghosts listed', m.cards === TITLES.length, String(m.cards));
 check('at least 4 cards fully visible without scrolling', m.fullyVisible >= 4, String(m.fullyVisible));
 check('no horizontal overflow at 400px', !m.overflowX);
 const titleBox = await panel.ev(`(()=>{const t=document.querySelector('.hw-ghost-title'); return {title:t.getAttribute('title').split('\\n')[0].length, clamp:getComputedStyle(t).webkitLineClamp}})()`);
 check('long titles clamp to 2 lines and keep the full title in the tooltip', titleBox.clamp === '2' && titleBox.title > 100);
-await panel.shot('haunted');
+await panel.shot('ghosts');
 for (const w of [320, 520]) {
   const p = await openPage(`chrome-extension://${EXT}/sidepanel.html`, [w, 800]);
   check(`no horizontal overflow at ${w}px`, !(await p.ev('document.documentElement.scrollWidth>innerWidth')));
@@ -119,11 +119,11 @@ check('ArrowRight moves to Séance and keeps focus on the tab', (await panel.ev(
 await panel.press('End', 35);
 check('End jumps to Graveyard', (await panel.ev(`document.activeElement.textContent.startsWith('Graveyard')`)) === true);
 await panel.press('Home', 36);
-check('Home jumps back to Haunted', (await panel.ev(`document.activeElement.textContent.startsWith('Haunted')`)) === true);
+check('Home jumps back to Ghosts', (await panel.ev(`document.activeElement.textContent.startsWith('Ghosts')`)) === true);
 check('only the selected tab is in the tab order', (await panel.ev(`[...document.querySelectorAll('[role=tab]')].filter(t=>t.tabIndex===0).length`)) === 1);
 check('click Séance', (await click(panel, '[role=tab]', 'Séance')) === 'ok'); await sleep(500);
 let t = await text(panel);
-check('Séance shows stat tiles that match the Haunted tab', new RegExp(`Ghosts\\s*\\n?\\s*${TITLES.length}`).test(t));
+check('Séance shows stat tiles that match the Ghosts tab', new RegExp(`Ghosts\\s*\\n?\\s*${TITLES.length}`).test(t));
 check('Séance is laid out in readable sections', ['At a glance', 'By type', 'By urgency', 'The reading', 'Oldest ghost', 'Suggested next steps'].every((h) => t.includes(h)));
 check('Séance has an Oldest ghost card with a Resurrect button', (await panel.ev(`!![...document.querySelectorAll('#hw-s-oldest ~ button')].find(b=>b.textContent.trim()==='Resurrect')`)) === true);
 await panel.shot('seance');
@@ -149,7 +149,7 @@ check('Rule-based only saves aiEnabled=false; the saved keys are unchanged', st.
 await panel.ev(`document.querySelectorAll('input[name=summaries]')[0].click()`); await sleep(400);
 check('Back returns to the tabs', (await click(panel, '.hw-back')) === 'ok' && (await sleep(400), (await panel.ev(`!!document.querySelector('[role=tablist]')`)) === true));
 check('focus returns to the gear', (await sleep(200), (await panel.ev(`document.activeElement?.classList.contains('hw-gear')`)) === true));
-await click(panel, '[role=tab]', 'Haunted'); await sleep(400);
+await click(panel, '[role=tab]', 'Ghosts'); await sleep(400);
 
 console.log('== Search and groups');
 check('chips are labelled "Type" and groups show their score band', (await panel.ev(`!!document.querySelector('.hw-filter-label') && /score \\d+–\\d+/.test(document.querySelector('.hw-group-head').textContent)`)) === true);
@@ -181,7 +181,7 @@ await panel.ev(`[...document.querySelectorAll('.hw-confirm button')].find(b=>b.t
 check('Remove deletes it and the toast offers Undo', (await text(panel)).includes('Archived (0)') && /Removed ".*" from the Graveyard/.test(await text(panel)));
 await click(panel, '.hw-toast button', 'Undo'); await sleep(800);
 check('Undo puts it back', (await text(panel)).includes('Archived (1)'));
-await click(panel, '[role=tab]', 'Haunted'); await sleep(400);
+await click(panel, '[role=tab]', 'Ghosts'); await sleep(400);
 
 console.log('== Exorcise + Undo (toast)');
 const exTitle = TITLES[11]; // MDN
@@ -193,10 +193,10 @@ await click(panel, '[role=tab]', 'Séance'); await sleep(300);
 check('the same toast is visible on the Séance tab', (await panel.ev(`!!document.querySelector('.hw-toast button')`)) === true);
 await click(panel, '.hw-toast button', 'Undo'); await sleep(1500);
 check('Undo restores the tab', (await count(helper, '/p11.html')) === 1);
-await click(panel, '[role=tab]', 'Haunted'); await sleep(400);
+await click(panel, '[role=tab]', 'Ghosts'); await sleep(400);
 
 console.log('== Banish duplicates (one copy per page) + group Undo');
-// The Haunted tab label carries the live ghost count ("Haunted37"); cards may be collapsed into groups.
+// The Ghosts tab label carries the live ghost count ("Ghosts37"); cards may be collapsed into groups.
 const hauntedCount = async () => Number((await panel.ev(`document.querySelector('[role=tab]').textContent`)).replace(/\D/g, ''));
 const before = await hauntedCount();
 await openPage(site('dup', '/dup.html')); await openPage(site('dup', '/dup.html?utm_source=mail')); await openPage(site('dup', '/dup.html#top'));
@@ -242,8 +242,48 @@ check('and it is still the AI text with the AI label', (await text(aiPanel)).inc
 await aiPanel.shot('seance-ai');
 await aiPanel.close();
 
+console.log('== Compact density (Settings -> Display)');
+const cardStats = () => panel.ev(`(()=>{const cs=[...document.querySelectorAll('.hw-ghost-card')]; const h=cs.map(c=>c.getBoundingClientRect().height); return {n:cs.length, avg:Math.round(h.reduce((a,b)=>a+b,0)/h.length), allHaveType:cs.every(c=>/Wraith|Specter|Poltergeist|Shade/.test(c.querySelector('.hw-ghost-meta').textContent)), allHaveSource:cs.every(c=>/summary/i.test(c.querySelector('.hw-summary-source').textContent)), allThreeActions:cs.every(c=>[...c.querySelectorAll('.hw-ghost-actions button')].map(b=>b.textContent.trim()).join()==='Resurrect,Exorcise,Archive'), allHaveScoreWord:cs.every(c=>/Calm|Eerie|Haunted|Possessed/.test(c.querySelector('.hw-score').textContent)), minBtn:Math.min(...[...document.querySelectorAll('.hw-ghost-actions button')].map(b=>b.getBoundingClientRect().height)), overflowX:document.documentElement.scrollWidth>innerWidth}})()`);
+await click(panel, '[role=tab]', 'Ghosts'); await sleep(400);
+const roomy = await cardStats();
+await click(panel, '.hw-gear'); await sleep(400);
+check('Settings has a Display section with Comfortable and Compact', (await text(panel)).includes('Display') && (await text(panel)).includes('Compact'));
+await panel.ev(`document.querySelectorAll('input[name=density]')[1].click()`); await sleep(400);
+check('choosing Compact sets data-density on the page', (await panel.ev(`document.querySelector('main').dataset.density`)) === 'compact');
+await click(panel, '.hw-back'); await sleep(500);
+const tight = await cardStats();
+console.log('   comfortable:', JSON.stringify(roomy), ' compact:', JSON.stringify(tight));
+check('compact cards are shorter than comfortable cards', tight.avg < roomy.avg, `(${roomy.avg}px -> ${tight.avg}px)`);
+check('compact still shows type, score + level word, source label and all three actions on every card', tight.allHaveType && tight.allHaveSource && tight.allHaveScoreWord && tight.allThreeActions);
+check('compact keeps the 24px minimum button height and does not overflow', tight.minBtn >= 24 && !tight.overflowX, `(${tight.minBtn}px)`);
+await panel.shot('compact');
+const fresh1 = await openPage(`chrome-extension://${EXT}/sidepanel.html`, [400, 900]);
+check('the density choice is remembered in a new panel', (await fresh1.ev(`document.querySelector('main').dataset.density`)) === 'compact');
+await fresh1.close();
+await click(panel, '.hw-gear'); await sleep(300);
+await panel.ev(`document.querySelectorAll('input[name=density]')[0].click()`); await sleep(300);
+await click(panel, '.hw-back'); await sleep(300);
+
+console.log('== Remember your place');
+await click(panel, '.hw-filter button', 'Wraiths'); await sleep(300);
+await click(panel, '.hw-group-head button'); await sleep(300); // collapse the (only) Calm group
+check('before reopening: Wraiths filter on, Calm group collapsed', (await panel.ev(`document.querySelector('.hw-filter button[aria-pressed=true]').textContent.startsWith('Wraiths') && document.querySelectorAll('.hw-ghost-card').length===0`)) === true);
+await panel.ev(`(()=>{const i=document.querySelector('.hw-search input'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,'zzz'); i.dispatchEvent(new Event('input',{bubbles:true}))})()`); await sleep(200);
+await click(panel, '[role=tab]', 'Séance'); await sleep(500);
+const back = await openPage(`chrome-extension://${EXT}/sidepanel.html`, [400, 900]);
+check('a new panel opens on the last tab (Séance)', (await back.ev(`document.querySelector('[role=tab][aria-selected=true]').textContent.startsWith('Séance')`)) === true);
+await click(back, '[role=tab]', 'Ghosts'); await sleep(500);
+check('the type filter (Wraiths) and the collapsed group are remembered', (await back.ev(`document.querySelector('.hw-filter button[aria-pressed=true]').textContent.startsWith('Wraiths') && document.querySelectorAll('.hw-ghost-card').length===0 && /Show \\d+/.test(document.querySelector('.hw-group-head').textContent)`)) === true);
+check('the search text is NOT remembered', (await back.ev(`document.querySelector('.hw-search input').value===''`)) === true);
+const urlTab = await openPage(`chrome-extension://${EXT}/sidepanel.html?tab=graveyard`, [400, 900]);
+check('?tab= in the URL overrides the remembered tab', (await urlTab.ev(`document.querySelector('[role=tab][aria-selected=true]').textContent.startsWith('Graveyard')`)) === true);
+const oldName = await openPage(`chrome-extension://${EXT}/sidepanel.html?tab=haunted`, [400, 900]);
+check('the old ?tab=haunted link still opens the Ghosts tab', (await oldName.ev(`document.querySelector('[role=tab][aria-selected=true]').textContent.startsWith('Ghosts')`)) === true);
+await back.close(); await urlTab.close(); await oldName.close();
+await helper.ev(`chrome.storage.local.remove('panelState')`);
+
 console.log('== Visual rules');
-await click(panel, '[role=tab]', 'Haunted'); await sleep(300);
+await click(panel, '[role=tab]', 'Ghosts'); await sleep(300);
 const op = await panel.ev(`[...document.querySelectorAll('button')].every(b=>getComputedStyle(b).opacity==='1')`);
 check('every button is at full opacity', op === true);
 check('every ghost card has a type label in text', (await panel.ev(`[...document.querySelectorAll('.hw-ghost-meta')].every(m=>/Wraith|Specter|Poltergeist|Shade/.test(m.textContent))`)) === true);

@@ -4,8 +4,9 @@ import AiSettings from './AiSettings';
 import GhostGuide from './GhostGuide';
 import HauntControls from './HauntControls';
 import type { HauntState } from './useHaunt';
+import type { Density } from '../lib/panel-state';
 
-export default function SettingsView({ haunt, onBack }: { haunt: HauntState; onBack: () => void }) {
+export default function SettingsView({ haunt, onBack, density, setDensity }: { haunt: HauntState; onBack: () => void; density: Density; setDensity: (d: Density) => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, []);
   return (
@@ -21,6 +22,15 @@ export default function SettingsView({ haunt, onBack }: { haunt: HauntState; onB
       <section className="hw-settings" aria-labelledby="hw-set-effects">
         <h3 id="hw-set-effects">Haunt effects</h3>
         <HauntControls {...haunt} />
+      </section>
+      <section className="hw-settings" aria-labelledby="hw-set-display">
+        <h3 id="hw-set-display">Display</h3>
+        <fieldset className="hw-row" aria-label="Card density">
+          <legend>Card density</legend>
+          <label><input type="radio" name="density" checked={density === 'comfortable'} onChange={() => setDensity('comfortable')} /> Comfortable (two-line titles and summaries)</label>
+          <label><input type="radio" name="density" checked={density === 'compact'} onChange={() => setDensity('compact')} /> Compact (one line each, more ghosts per screen)</label>
+        </fieldset>
+        <p className="hw-muted">Compact never hides the ghost type, the score, the summary source or any action.</p>
       </section>
       <section className="hw-settings" aria-labelledby="hw-set-guide">
         <h3 id="hw-set-guide">Quick guide</h3>

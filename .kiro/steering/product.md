@@ -10,7 +10,7 @@ Kiroween 2026 — **Costume Contest**. Any app, with a haunting UI that is polis
 Anyone with 20+ open tabs. Judges click the extension icon and the side panel opens with their own tabs — it must work instantly, with no login and no API key.
 
 ## Core loop
-1. Click the icon → the side panel opens on Haunted: ghosts sorted by haunt score (most haunted first), grouped by level.
+1. Click the icon → the side panel opens on the Ghosts tab: ghosts sorted by haunt score (most haunted first), grouped by level.
 2. Read the one-line summary → decide in seconds.
 3. Resurrect (focus), Exorcise (close + undo 30s), or Archive (Graveyard + close).
 4. Check the Séance tab once a day; find archived tabs in the Graveyard tab.

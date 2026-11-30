@@ -29,7 +29,7 @@ export default function GraveyardView({
   return (
     <div id="hw-panel-graveyard" role="tabpanel" aria-labelledby="hw-tab-graveyard">
       <h2 className="hw-section-title">Archived ({archive.length})</h2>
-      {archive.length === 0 && <EmptyState title="Nothing buried yet." hint="Archive a tab from the Haunted tab and it will rest here." />}
+      {archive.length === 0 && <EmptyState title="Nothing buried yet." hint="Archive a tab from the Ghosts tab and it will rest here." />}
       {archive.map((a) => (
         <article key={a.id} className="hw-archive-card">
           <strong className="hw-archive-title" title={`${a.title}\n${a.url}`}>{a.title}</strong>
