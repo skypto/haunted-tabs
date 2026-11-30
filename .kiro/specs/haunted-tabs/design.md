@@ -4,8 +4,11 @@
 No backend. Extension only + static web demo.
 
 ```
-popup (React) ──► chrome.tabs.query ──► src/lib/ghosts.scoreTab ──► GhostCard list
-side panel ──► chrome.storage.local (archive, undoStack, settings) ──► Graveyard + digest
+icon click ──► background: sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
+side panel shell (React) ──► tabs: Haunted | Séance | Graveyard, gear ──► Settings view
+Haunted ──► chrome.tabs.query ──► src/lib/ghosts.scoreTab ──► grouped GhostCard list (live on ghostScores changes)
+Séance / Graveyard ──► chrome.storage.local (archive, undoStack, settings) ──► digest, stat tiles, archive
+toast bar ──► undoStack (30s) + archive-remove undo (10s)
 background ──► chrome.alarms (15 min) ──► rescore ──► chrome.storage.local.ghostScores
 ai.ts ──► Chrome built-in AI (Prompt API, on-device, optional) ► rule-based summary (summary-rules.ts)
 demo/index.html ──► static list, pre-computed from demo-data (no build step)
@@ -41,11 +44,11 @@ interface Settings { intensity: 'calm' | 'spooky' | 'possessed'; effectsEnabled:
 - Digest: `buildDigest()` rule-based; when Chrome AI succeeds it may draft the digest from the same facts (same payload rule).
 
 ## UI states
-- Loading: "Summoning ghosts…" skeleton rows.
-- Empty: "No ghosts. The house is quiet… for now."
+- Loading: "Summoning ghosts…".
+- Empty (per tab, one shared component with a small SVG ghost): no tabs / no filter matches / nothing archived / no digest data.
 - Demo: banner "Demo mode — 12 sample ghosts, no key needed".
 - Error (AI): summary falls back, small note "AI unavailable — rule-based summary".
-- Undo: notice bar for 5s in popup; undo button in Graveyard for 30s.
+- Undo: one toast bar at the bottom of the panel, on every tab: "Exorcised …" or "Banished N duplicates" with Undo and a 30s countdown (a banish restores as one group); "Removed … Undo" for 10s after removing an archive entry. No separate popup.
 
 ## Files
 See `.kiro/steering/structure.md` for the full tree.

@@ -41,3 +41,10 @@
 - [ ] 8.1 Record demo video (<3 min) per `docs/demo-script.md`.
 - [ ] 8.2 Fill `docs/DEVPOST_SUBMISSION.md` with real URLs, submit on Devpost.
 - [ ] 8.3 Submit by Dec 4, 2:00 PM PT. No new features on Dec 4.
+## Phase 9 — Sidebar redesign (Nov 30–Dec 2) — docs/DESIGN_REVIEW.md
+- [ ] 9.1 R1 icon click opens the side panel; popup removed; fallback for Chrome < 114.
+- [ ] 9.2 R3 tabs Ghosts · Séance · Graveyard (renamed from Haunted); R4 compact header; R5 Settings view (AI, haunt effects, guide, about); R2 live refresh.
+- [ ] 9.3 R6 card layout, R7 title clamp + tooltip, R8 sticky toolbar + quiet zero chips + Banish only when needed, R9 unified undo toast, R10 Graveyard tab.
+- [ ] 9.4 R12 SVG ghosts, R13 grouping + collapse, R14 search, R15 Séance tiles, R11 empty states, R16 tokens, R17 a11y, R18 real-Chrome harness.
+- [ ] 9.4b R20 remember last tab / groups / filter; R19 compact density in Settings → Display.
+- [ ] 9.5 Freeze Dec 2 noon: full acceptance, then merge to main; otherwise ship main as is.

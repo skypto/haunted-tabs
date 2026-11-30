@@ -1,6 +1,10 @@
-// GhostFilter — filter chips by ghost type, with counts.
-export type GhostFilterValue = 'all' | 'wraith' | 'specter' | 'poltergeist' | 'shade';
+// GhostFilter — one row of filter chips by ghost type, with counts. Zero-count chips stay
+// readable but look quiet (dashed border, muted text), never faded by opacity.
+import type { FilterValue } from '../lib/panel-state';
+import { TYPE_INFO, TYPE_ORDER } from '../lib/ghost-info';
+import GhostIcon from './GhostIcon';
 
+export type GhostFilterValue = FilterValue;
 export default function GhostFilter({
   value, onChange, counts,
 }: {
@@ -8,23 +12,19 @@ export default function GhostFilter({
   onChange: (v: GhostFilterValue) => void;
   counts: Record<GhostFilterValue, number>;
 }) {
-  const options: { v: GhostFilterValue; label: string }[] = [
-    { v: 'all', label: 'All ghosts' },
-    { v: 'wraith', label: '👻 Wraiths' },
-    { v: 'specter', label: '👥 Specters' },
-    { v: 'poltergeist', label: '🔊 Poltergeists' },
-    { v: 'shade', label: '📌 Shades' },
-  ];
+  const options: GhostFilterValue[] = ['all', ...TYPE_ORDER];
   return (
     <div className="hw-filter" role="group" aria-label="Filter ghosts by type">
-      {options.map((o) => (
+      <span className="hw-filter-label" aria-hidden="true">Type</span>
+      {options.map((v) => (
         <button
-          key={o.v}
-          className={value === o.v ? 'hw-filter-active' : ''}
-          aria-pressed={value === o.v}
-          onClick={() => onChange(o.v)}
+          key={v}
+          className={`${value === v ? 'hw-filter-active' : ''} ${counts[v] === 0 && v !== 'all' ? 'hw-chip-zero' : ''}`.trim()}
+          aria-pressed={value === v}
+          onClick={() => onChange(v)}
         >
-          {o.label} ({counts[o.v]})
+          {v !== 'all' && <GhostIcon type={v} level="eerie" size={14} />}
+          {v === 'all' ? 'All' : TYPE_INFO[v].plural} {counts[v]}
         </button>
       ))}
     </div>

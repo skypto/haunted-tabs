@@ -1,4 +1,4 @@
-// Intensity slider (Calm / Spooky / Possessed) + effects-off toggle. Lives in the popup header.
+// Intensity slider (Calm / Spooky / Possessed) + effects-off toggle. Lives in Settings.
 // Real form controls with labels. Purely visual: never changes data, order or actions.
 import { useEffect, useState } from 'react';
 import { INTENSITIES, INTENSITY_LABEL } from '../lib/haunt-visuals';

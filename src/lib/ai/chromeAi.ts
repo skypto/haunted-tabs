@@ -1,5 +1,5 @@
 // Chrome built-in AI (Prompt API, Gemini Nano). Runs on-device: nothing leaves the machine.
-// Only available in extension pages (popup, side panel), not in the service worker.
+// Only available in extension pages (the side panel), not in the service worker.
 import type {
   GenerateRequest,
   GenerateResult,
