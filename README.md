@@ -4,6 +4,13 @@
 
 Kiroween 2026 — **Costume Contest**. A Chrome extension (Manifest V3, WXT + React 19 + TypeScript). Built with Kiro.
 
+## Install (try it on your own tabs)
+1. Download **[haunted-tabs-chrome.zip](https://github.com/skypto/haunted-tabs/releases/latest/download/haunted-tabs-chrome.zip)** from the [latest release](https://github.com/skypto/haunted-tabs/releases/latest) and unzip it.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the unzipped folder (the one that contains `manifest.json`).
+4. Click the Haunted Tabs icon. The side panel opens on the **Ghosts** tab with your own open tabs. No login, no key.
+
+No install needed to look around: **[web demo](https://skypto.github.io/haunted-tabs/)** (12 sample ghosts).
 ## What it does
 
 Open 30 tabs, forget 25 of them. Haunted Tabs lists every open tab as a ghost, one of four types:
@@ -51,16 +58,12 @@ npm run e2e          # drive the built extension in real Chrome (needs Chrome)
 npm run qa           # all of the above, in order
 ```
 
-### Load unpacked (for judges)
-
-1. `npm run build`
-2. Open `chrome://extensions`, turn on **Developer mode**
-3. **Load unpacked** → select `.output/chrome-mv3/`
-4. Click the Haunted Tabs icon. The side panel opens on the **Ghosts** tab with your own open tabs. No login, no key needed.
-
+### Build the extension yourself
+1. `npm run build` (output in `.output/chrome-mv3/`, which git ignores) or `npm run zip` (the release zip)
+2. Load `.output/chrome-mv3/` with **Load unpacked** as in the Install section.
 ### Web demo (no install)
 
-Open **`demo/index.html`** in any browser (double-click; no server, no key, no network). It is the real side-panel UI running on 12 sample ghosts, so judges can try the tabs, Settings, Archive and the Séance without installing anything. It is generated from the same code as the extension: `npm run build:demo` rebuilds it, and `npm run check:demo` checks that every card and number matches `npm run eval`.
+Open the [hosted demo](https://skypto.github.io/haunted-tabs/), or **`demo/index.html`** in any browser (double-click; no server, no key, no network). It is the real side-panel UI running on 12 sample ghosts, so judges can try the tabs, Settings, Archive and the Séance without installing anything. It is generated from the same code as the extension: `npm run build:demo` rebuilds it, and `npm run check:demo` checks that every card and number matches `npm run eval`.
 
 ## Tech
 
