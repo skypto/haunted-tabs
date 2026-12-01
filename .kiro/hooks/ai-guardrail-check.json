@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "AI guardrail check",
+      "description": "Checks AI summaries follow the guardrails",
+      "trigger": "PostFileSave",
+      "matcher": "(src/lib/ai\\.ts$|src/lib/ai/.*$|entrypoints/popup/.*$|entrypoints/sidepanel/.*$)",
+      "action": {
+        "type": "agent",
+        "prompt": "Check the edited file against the AI guardrails in .kiro/steering/security.md: (1) no network request or API key anywhere, no host permissions, (2) the on-device model only receives title, URL without query string, and domain, never page content, (3) every summary and digest is labelled Chrome on-device or rule-based in the UI. Report pass/fail per guardrail."
+      },
+      "enabled": true
+    }
+  ]
+}
