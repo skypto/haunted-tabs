@@ -40,10 +40,9 @@ describe('manifest source (wxt.config.ts)', () => {
     expect(existsSync(join(ROOT, 'entrypoints/popup'))).toBe(false);
     expect(existsSync(join(ROOT, 'entrypoints/sidepanel/index.html'))).toBe(true);
   });
-  it('the content script stays disabled (no static matches, runtime registration)', () => {
-    const cs = stripComments(read('entrypoints/content.ts'));
-    expect(cs).toMatch(/matches:\s*\[\s*\]/);
-    expect(cs).toContain("registration: 'runtime'");
+  it('there is no content script: no entrypoint file, no page access', () => {
+    expect(existsSync(join(ROOT, 'entrypoints/content.ts'))).toBe(false);
+    expect(walk('entrypoints', ['.ts', '.tsx']).some((f) => /content/i.test(f))).toBe(false);
   });
 });
 

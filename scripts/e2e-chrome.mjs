@@ -133,7 +133,7 @@ check('open Settings (gear)', (await click(panel, '.hw-gear')) === 'ok'); await 
 t = await text(panel);
 check('Settings has Summaries, Haunt effects, Quick guide, About', ['Summaries', 'Haunt effects', 'Quick guide', 'About'].every((s) => t.includes(s)));
 check('focus moves to the Settings heading', (await panel.ev(`document.activeElement?.id==='hw-settings-title'`)) === true);
-check('Settings explains all four ghost types and that page haunting is off', ['Wraith', 'Specter', 'Poltergeist', 'Shade'].every((s) => t.includes(s)) && /Page haunting.*off/s.test(t));
+check('Settings explains all four ghost types and has the privacy line, with no page-haunting text', ['Wraith', 'Specter', 'Poltergeist', 'Shade'].every((s) => t.includes(s)) && t.includes('Reads tab titles, URLs and age only. Never page content.') && !/page haunting/i.test(t));
 check('Settings holds the intensity slider and effects toggle', (await panel.ev(`!!document.querySelector('.hw-settings-view input[type=range]') && !!document.querySelector('.hw-settings-view .hw-effects-toggle')`)) === true);
 await panel.shot('settings');
 // settings still write the same keys and take effect
