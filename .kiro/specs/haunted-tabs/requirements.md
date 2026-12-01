@@ -44,10 +44,10 @@
 ## R6 — Haunting UI
 - Dark midnight palette, pumpkin + violet, ghost opacity = haunt score, flicker only on possessed (80+), intensity slider Calm/Spooky/Possessed, effects-off toggle, `prefers-reduced-motion` respected.
 - Opacity fades the ghost emoji, the title and the card fill. The haunt score, meta line, summary and source label are never faded, so text keeps WCAG AA contrast at every level. Buttons are never faded. Flicker pulses the emoji and a glow only, never the text.
-- Settings (gear, top right) contains, in this order: Summaries (Local AI vs rule-based, coverage, status, Download, Test connection, the method notice), Haunt effects (the intensity slider Calm / Spooky / Possessed and the effects-off toggle), Display (Comfortable / Compact), a quick guide to the four ghost types and the haunt levels, and an About note that page haunting is off. Calm = colours only, no opacity fade, no flicker, no fog. Spooky = opacity + possessed flicker + light fog. Possessed = stronger flicker + stronger fog + emoji drift. Effects off = none of the motion or fade. Intensity changes never change data, order or actions.
+- Settings (gear, top right) contains, in this order: Summaries (Local AI vs rule-based, coverage, status, Download, Test connection, the method notice), Haunt effects (the intensity slider Calm / Spooky / Possessed and the effects-off toggle), Display (Comfortable / Compact), a quick guide to the four ghost types and the haunt levels, and an About note: "Reads tab titles, URLs and age only. Never page content." Calm = colours only, no opacity fade, no flicker, no fog. Spooky = opacity + possessed flicker + light fog. Possessed = stronger flicker + stronger fog + emoji drift. Effects off = none of the motion or fade. Intensity changes never change data, order or actions.
 - Every card has a static coloured edge bar for its haunt level (green calm, amber eerie, orange haunted, red possessed) in all three intensities; it is the only thing that distinguishes Calm from effects-off, and it is removed when effects are off.
 - Fog appears only in the header / Graveyard header, behind content, with `pointer-events: none`.
-- Ghost type is labelled in text. Settings state that page haunting (content script) is off.
+- Ghost type is labelled in text. Settings has a one-line About privacy note (tab titles, URLs and age only; never page content).
 - Each ghost is an inline SVG composed from parts: a type accessory (Wraith wisp, Specter twin outline, Poltergeist jolt, Shade pin) and a face by haunt level. The SVG is decorative; the type stays written as text. It takes the same fade, flicker and drift as before.
 - Acceptance: a judge can rank ghosts by urgency from visuals alone; with effects off or reduced motion, all text is fully legible and all buttons work; contrast of every text/surface pair, including the faded title at 0.55, is at least 4.5:1.
 
@@ -57,5 +57,5 @@
 - Acceptance: `npm run eval` prints 12 scored ghosts; `demo/index.html` opened from `file://` lists the same 12 ghosts with the same scores, types and ages, and the same Séance numbers (`npm run check:demo` compares them and fails on any difference).
 
 ## R8 — Privacy and permissions
-- Permissions are `tabs`, `storage`, `alarms`, `sidePanel` only. No host permissions. No page content is sent to AI by default. Content script is opt-in, disabled by default.
+- Permissions are `tabs`, `storage`, `alarms`, `sidePanel` only. No host permissions. No page content is sent to AI by default. There is no content script and no page haunting.
 - Acceptance: manifest lists only those four permissions and no host permissions; no `<all_urls>`; the extension makes no network requests at all.

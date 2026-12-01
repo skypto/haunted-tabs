@@ -3,7 +3,6 @@
 ```
 entrypoints/background.ts     alarms, rescore, undo store, messages
 entrypoints/sidepanel/        sidepanel.html + main.tsx + App.tsx (the whole UI: shell, tabs, settings; opens on icon click)
-entrypoints/content.ts        opt-in page haunting only, disabled by default
 src/lib/ghosts.ts             scoring — pure, tested
 src/lib/ai.ts                 summaries + digest + getSummaries (on-device AI entry, rule-based fallback)
 src/lib/summary-rules.ts      informative rule-based summary (pure)

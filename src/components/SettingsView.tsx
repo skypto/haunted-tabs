@@ -38,10 +38,7 @@ export default function SettingsView({ haunt, onBack, density, setDensity }: { h
       </section>
       <section className="hw-settings" aria-labelledby="hw-set-about">
         <h3 id="hw-set-about">About</h3>
-        <p className="hw-muted">
-          Page haunting (fog over web pages) is <strong>off</strong>. It is an opt-in feature that is not enabled in
-          this version: the content script is disabled and never reads page content.
-        </p>
+        <p className="hw-muted">Reads tab titles, URLs and age only. Never page content.</p>
       </section>
     </div>
   );

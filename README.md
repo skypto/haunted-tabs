@@ -68,12 +68,12 @@ WXT 0.20.x · React 19 · TypeScript · Vite · plain CSS with design tokens · 
 
 ## Permissions — minimum only
 
-`tabs`, `storage`, `alarms`, `sidePanel`. No host permissions, no `<all_urls>`. The content script (optional page-haunting overlay) is disabled and never reads page content.
+`tabs`, `storage`, `alarms`, `sidePanel`. No host permissions, no `<all_urls>`. There is no content script: the extension reads tab titles, URLs and age only, never page content.
 
 ## Project structure
 
 ```
-entrypoints/  background.ts, sidepanel/ (the whole UI, opens on icon click), content.ts (disabled)
+entrypoints/  background.ts, sidepanel/ (the whole UI, opens on icon click)
 src/lib/      ghosts.ts (scoring), ai.ts + ai/ (on-device AI), summary-rules.ts (rule-based), storage.ts, demo-data.ts, group/search/undo/panel logic (pure, tested)
 src/components/  the side-panel views, ghost cards and SVG ghosts, Settings
 src/styles/   haunted.css (tokens, cards, fog, flicker, reduced-motion), panel.css (shell)

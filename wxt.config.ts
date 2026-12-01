@@ -1,7 +1,7 @@
 import { defineConfig } from 'wxt';
 
 // Haunted Tabs — Kiroween 2026, Costume Contest.
-// Minimum permissions only. No <all_urls>. Content script is opt-in.
+// Minimum permissions only. No <all_urls>.
 export default defineConfig({
   manifest: {
     name: 'Haunted Tabs',

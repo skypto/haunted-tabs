@@ -39,9 +39,6 @@ Opacity applies to the ghost icon, the title and the card fill (the card blends 
 - **Edge bar (all intensities, not effects-off):** 6px static left edge on every card: green calm, amber eerie, orange haunted, red possessed.
 - Changing intensity never changes data, order, or actions.
 
-## Page haunting (content script, opt-in only)
-Disabled by default. When enabled in Settings, a subtle fog overlay (`pointer-events: none`) on the current page. Never reads page content, never blocks clicks.
-
 ## Spacing and type scale (R16)
 - Spacing: `--hw-space-1..5` = 4 / 8 / 12 / 16 / 24 px. Type: `--hw-fs-sm` 12, `--hw-fs-md` 13, `--hw-fs-lg` 18, `--hw-fs-xl` 22 (10–11 px only for badges and source labels).
 - No new colours were added by the redesign.
