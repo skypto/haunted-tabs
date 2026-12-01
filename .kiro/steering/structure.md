@@ -16,8 +16,7 @@ src/styles/panel.css          shell, tabs, toolbar, groups, toast, settings
 public/icon/                  icon.svg source + PNG export note
 demo/index.html               standalone web demo, no build step
 .kiro/                        steering, hooks, agents, specs, settings
-kiro-prompts/                 paste-ready prompts, in order
-docs/                         fill-me, Kiro log, checklists, Devpost copy
+docs/                         Kiro log, design tokens, spec outline, screenshots
 scripts/                      eval.ts + seed-demo.ts (run the real code via vite-node), check-demo.mjs, e2e-chrome.mjs (real-Chrome checks)
 tests/                        Vitest + fast-check: scoring, undo, archive, AI paths, panel logic, CSS guards, project guards
 ```

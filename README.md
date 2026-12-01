@@ -87,7 +87,7 @@ scripts/      eval.ts, e2e-chrome.mjs, check-demo.mjs
 tests/        Vitest + fast-check
 .kiro/        steering, hooks, agents, specs, MCP settings
 demo/         standalone web demo (the real UI, opens from file://)
-docs/         submission checklist, design review, screenshots, Kiro log
+docs/         design tokens, spec outline, screenshots, Kiro log
 ```
 
 ## License

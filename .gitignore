@@ -15,16 +15,11 @@ dist/
 .vscode/*
 !.vscode/extensions.json
 
-# Additional exclusions
-Helpers
-kiro-prompts
-docs/demo-script.md
-docs/DEVPOST_SUBMISSION.md
-docs/FILL_ME.md
-docs/KIRO_WRITEUP_TEMPLATE.md
-docs/SUBMISSION_CHECKLIST.md
-
+# Tool and test leftovers
+.playwright-mcp/
+coverage/
+*.zip
+*.tsbuildinfo
+.idea/
 # NOTE: NEVER ignore .kiro — Kiroween requires /.kiro at the repo root.
 # Do not add ".kiro" to this file.
-docs/BLOG_POST.md
-docs/SOCIAL_POSTS.md
