@@ -162,4 +162,7 @@ Log every Kiro session here. This log is evidence for the Devpost "how you used 
 - **Kiro features used:** IDE agent session, spec-first edit. No MCP, no hook output observed.
 ## 2026-12-01 — Submission documents
 - **What:** Updated the spec outline and the other project documents to match the final build, and drafted write-ups kept outside the repository. Documents only, no code changed.
-- **Kiro features used:** IDE agent session. No MCP; web search was used once and returned nothing usable. No hook output observed.
+- **Kiro features used:** IDE agent session. No MCP; web search was used once and returned nothing usable. No hook output observed.## 2026-12-01 — Public repository audit
+- **What:** Reviewed every tracked file for what a judge should see. Stopped tracking owner-only documents and screenshots taken from a real browser; neutral titles in the e2e fixtures; removed references to files that are no longer published; tidied `.gitignore` (build output, env files, tool leftovers) and moved the owner-only ignore list to the local `.git/info/exclude` so the public file does not list them. `/.kiro` stays tracked and is not ignored. Typecheck, 271 tests, demo checks and the 73-check e2e pass.
+- **Not done:** earlier commits on the remote still contain the files that are now untracked. Removing them needs a history rewrite and a force push, which needs the owner's approval.
+- **Kiro features used:** IDE agent session. No MCP, no hook output observed.
