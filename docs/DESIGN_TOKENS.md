@@ -33,8 +33,8 @@ Opacity applies to the ghost icon, the title and the card fill (the card blends 
 
 ## Intensity
 - **Calm:** colours only (level-coloured edge bar and border), no fade, flicker or fog.
-- **Spooky (default):** opacity + possessed flicker + light fog.
-- **Possessed:** stronger flicker + stronger fog + ghost icon drift (haunted and possessed cards).
+- **Spooky:** opacity + possessed flicker + light fog.
+- **Possessed (default):** stronger flicker + stronger fog + ghost icon drift (haunted and possessed cards).
 - **Effects off:** no fade, flicker, fog, drift or edge bar; borders and numbers still carry the score.
 - **Edge bar (all intensities, not effects-off):** 6px static left edge on every card: green calm, amber eerie, orange haunted, red possessed.
 - Changing intensity never changes data, order, or actions.

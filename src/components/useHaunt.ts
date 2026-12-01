@@ -23,7 +23,7 @@ function presetFromUrl(): { intensity?: Intensity; effects?: boolean } {
 }
 
 export function useHaunt(): HauntState {
-  const [intensity, setI] = useState<Intensity>('spooky');
+  const [intensity, setI] = useState<Intensity>('possessed');
   const [effects, setE] = useState(true);
 
   useEffect(() => {

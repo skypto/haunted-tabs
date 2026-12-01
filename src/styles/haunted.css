@@ -25,7 +25,7 @@
   --hw-fs-sm: 12px; --hw-fs-md: 13px; --hw-fs-lg: 18px; --hw-fs-xl: 22px;
 }
 
-/* ---- intensity (Spooky is the default) ---- */
+/* ---- intensity (Possessed is the default) ---- */
 .hw-sidepanel { --fog-alpha: 0.22; --flicker-dip: 0.3; --glow-dip: 0.25; }
 [data-intensity="possessed"] { --fog-alpha: 0.4; --flicker-dip: 0.1; --glow-dip: 0.05; }
 [data-intensity="calm"], [data-effects="off"] { --fog-alpha: 0; }

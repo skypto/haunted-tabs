@@ -1,11 +1,15 @@
 // Quick guide in Settings: the four ghost types (definitions from the spec) and the haunt levels.
 import { LEVEL_INFO, LEVEL_ORDER, TYPE_INFO, TYPE_ORDER, TYPE_PRECEDENCE } from '../lib/ghost-info';
 import { ghostOpacity } from '../lib/haunt-visuals';
+import { useState } from 'react';
+import { LEVEL_SAMPLES, LEVEL_SAMPLE_SUMMARY } from '../lib/level-samples';
+import GhostCard from './GhostCard';
 import GhostIcon from './GhostIcon';
 
 const SCORE_AT: Record<string, number> = { calm: 0, eerie: 30, haunted: 55, possessed: 80 };
 
 export default function GhostGuide() {
+  const [showLevels, setShowLevels] = useState(false);
   return (
     <div className="hw-guide">
       <h4>Ghost types</h4>
@@ -27,6 +31,16 @@ export default function GhostGuide() {
           </li>
         ))}
       </ul>
+      <button type="button" className="hw-levels-toggle" aria-expanded={showLevels} onClick={() => setShowLevels((v) => !v)}>
+        {showLevels ? 'Hide the levels' : 'Show me the levels'}
+      </button>
+      {showLevels && (
+        <div className="hw-level-samples" aria-label="Sample ghosts, one per haunt level">
+          {LEVEL_SAMPLES.map((g) => (
+            <GhostCard key={g.id} ghost={g} sample summary={LEVEL_SAMPLE_SUMMARY} summarySource="rule-based" onResurrect={() => {}} onExorcise={() => {}} onArchive={() => {}} />
+          ))}
+        </div>
+      )}
       <p className="hw-muted">Older tabs score higher; duplicates, noisy tabs and forgotten pinned tabs score higher still. The score only ranks tabs, nothing closes by itself.</p>
     </div>
   );

@@ -8,7 +8,7 @@ import { LEVEL_INFO, TYPE_INFO } from '../lib/ghost-info';
 import GhostIcon from './GhostIcon';
 
 export default function GhostCard({
-  ghost, summary, summarySource, sourceDetail, onResurrect, onExorcise, onArchive,
+  ghost, summary, summarySource, sourceDetail, onResurrect, onExorcise, onArchive, sample = false,
 }: {
   ghost: GhostTab;
   summary: string;
@@ -18,6 +18,8 @@ export default function GhostCard({
   onResurrect: () => void;
   onExorcise: () => void;
   onArchive: () => void;
+  /** Preview card in the Quick guide: no source label, no actions. */
+  sample?: boolean;
 }) {
   const level = LEVEL_INFO[ghost.hauntLevel].label;
   const shownTitle = ghost.title || ghost.url;
@@ -39,14 +41,14 @@ export default function GhostCard({
         </div>
         <span className="hw-ghost-meta">{TYPE_INFO[ghost.type].card} · {ghost.domain} · {Math.round(ghost.ageHours)}h old</span>
         <span className="hw-ghost-summary">{summary}</span>
-        <div className="hw-ghost-foot">
+        {!sample && <div className="hw-ghost-foot">
           <span className="hw-summary-source">{summarySource === 'ai' ? `✨ AI summary${sourceDetail ? ` — ${sourceDetail}` : ''}` : '📏 Rule-based summary'}</span>
           <div className="hw-ghost-actions">
             <button onClick={onResurrect} title="Focus this tab">Resurrect</button>
             <button onClick={onExorcise} title="Close this tab (undo for 30s)">Exorcise</button>
             <button onClick={onArchive} title="Save to the Graveyard, then close">Archive</button>
           </div>
-        </div>
+        </div>}
       </div>
     </article>
   );
