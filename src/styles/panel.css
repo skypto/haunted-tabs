@@ -65,6 +65,8 @@ html, body { margin: 0; background: var(--hw-ink); }
 .hw-guide-row dd { margin: 2px 0 var(--hw-space-2) 30px; color: var(--hw-muted); }
 .hw-levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .hw-levels .hw-group-dot { margin-right: 6px; }
+.hw-levels-toggle { margin-top: var(--hw-space-2); min-height: 28px; }
+.hw-level-samples { display: grid; gap: var(--hw-space-2); margin-top: var(--hw-space-2); padding: var(--hw-space-2); border: 1px dashed var(--hw-border); border-radius: var(--hw-radius); }
 
 /* Séance: readable sections */
 .hw-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--hw-space-2); margin: 0 0 var(--hw-space-3); }
