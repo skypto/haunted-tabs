@@ -18,7 +18,7 @@ let pass = 0, fail = 0;
 const check = (name, ok, extra = '') => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? '  ' + extra : ''}`); ok ? pass++ : fail++; };
 
 // ---- 1. what `npm run eval` says ----
-const evalOut = execFileSync('node', [join(ROOT, 'scripts/eval.mjs')], { encoding: 'utf8' });
+const evalOut = execFileSync(join(ROOT, 'node_modules/.bin/vite-node'), [join(ROOT, 'scripts/eval.ts')], { encoding: 'utf8' });
 const expected = [...evalOut.matchAll(/^\s*(\d+)\/100\s+(\w+)\s+(\d+)h\s+(.*)$/gm)].map((m) => ({ score: +m[1], type: m[2], age: +m[3], title: m[4].trim() }));
 const digest = /You have (\d+) ghosts \(average haunt (\d+)\/100\), (\d+) duplicates?\. Oldest is "(.*)" from (\d+) hours ago/.exec(evalOut);
 console.log(`eval: ${expected.length} ghosts, digest: ${digest?.[0] ?? '(not found)'}`);
