@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Haunted Tabs — Web Demo</title>
+  <link rel="stylesheet" href="./app/demo.css" />
+  <style>
+    /* Page chrome only. Everything inside #root is the real Haunted Tabs side-panel UI. */
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; background: #0b0714; color: #f2ecff; font-family: system-ui, sans-serif; }
+    .demo-note { flex: none; padding: 8px 14px; background: #221741; border-bottom: 1px solid #8b5cf6; font-size: 13px; line-height: 1.45; text-align: center; }
+    .demo-note a { color: #ff7a1a; }
+    .demo-note, .demo-note code { overflow-wrap: anywhere; }
+    #root { box-sizing: border-box; flex: 1; min-height: 0; height: auto; width: 100%; max-width: 460px; margin: 0 auto; border-inline: 1px solid #3b2a63; }
+  </style>
+</head>
+<body>
+  <p class="demo-note">
+    <strong>Web demo.</strong> This is the real Haunted Tabs side panel running on 12 sample ghosts. It never touches your tabs, needs no key and makes no network request.
+    To use it on your own tabs, load the extension: <code>npm run build</code>, then <code>chrome://extensions</code> → Load unpacked → <code>.output/chrome-mv3/</code>.
+    <a href="https://github.com/skypto/haunted-tabs">Source</a> · <a href="https://kiroween.devpost.com/">Kiroween 2026</a> · MIT
+  </p>
+  <div id="root"></div>
+  <noscript><p class="demo-note">This demo needs JavaScript.</p></noscript>
+  <script src="./app/demo.js" defer></script>
+</body>
+</html>
