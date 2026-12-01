@@ -1,6 +1,6 @@
 # Tech — Haunted Tabs
 
-- **Stack:** WXT 0.20.x, React 19 + TypeScript, Tailwind CSS v4, Vite, Vitest + fast-check.
+- **Stack:** WXT 0.20.x, React 19 + TypeScript, plain CSS with design tokens (Tailwind is installed but unused), Vite, Vitest + fast-check.
 - **Extension:** Chrome Manifest V3. Permissions: `tabs`, `storage`, `alarms`, `sidePanel` only.
 - **AI:** Chrome built-in AI (Prompt API, on-device, optional) first; informative rule-based summaries as the fallback. No cloud AI, no keys, no network. Every summary is labelled with its source.
 - **No backend.** `chrome.tabs`, `chrome.storage.local`, `chrome.alarms`. Web demo is a static page (`demo/index.html`).
