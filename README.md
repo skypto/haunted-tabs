@@ -1,8 +1,11 @@
 # Haunted Tabs 👻
-
-**Neglected tabs come back as ghosts. Exorcise them, resurrect them, or lay them to rest.**
-
 Kiroween 2026 — **Costume Contest**. A Chrome extension (Manifest V3, WXT + React 19 + TypeScript). Built with Kiro.
+
+## The idea in one line
+Neglected browser tabs come back as ghosts. The older and more forgotten a tab is, the more ghostly it becomes — fading, fog, flicker. AI summarises each ghost, groups duplicates, and suggests: **Exorcise them, resurrect them, or lay them to rest.**
+
+The haunting is functional, not decoration: opacity, fog and flicker *are* the haunt score. A judge can read urgency at a glance.
+
 
 ## Install (try it on your own tabs)
 1. Download **[haunted-tabs-chrome.zip](https://github.com/skypto/haunted-tabs/releases/latest/download/haunted-tabs-chrome.zip)** from the [latest release](https://github.com/skypto/haunted-tabs/releases/latest) and unzip it.
