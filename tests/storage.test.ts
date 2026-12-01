@@ -44,7 +44,7 @@ describe('settings', () => {
     await setStored('settings', null);
     const s = await getSettings();
     expect(s).toEqual(DEFAULT_SETTINGS);
-    expect(s).toMatchObject({ aiEnabled: true, aiAllTabs: false, pageContentOptIn: false, intensity: 'spooky', effectsEnabled: true });
+    expect(s).toMatchObject({ aiEnabled: true, aiAllTabs: false, pageContentOptIn: false, intensity: 'possessed', effectsEnabled: true });
   });
   it('saveSettings merges a patch, persists it and returns the normalised result', async () => {
     await setStored('settings', null);
@@ -56,14 +56,14 @@ describe('settings', () => {
     await setStored('settings', { intensity: 'loud', aiEnabled: 'yes', openRouterApiKey: 'leftover', geminiModel: 'x', random: 1 });
     const s = await getSettings();
     expect(Object.keys(s).sort()).toEqual(['aiAllTabs', 'aiEnabled', 'effectsEnabled', 'intensity', 'pageContentOptIn']);
-    expect(s.intensity).toBe('spooky');
+    expect(s.intensity).toBe('possessed');
     expect(s.aiEnabled).toBe(true);
   });
   it('one saved patch does not disturb the other fields', async () => {
     await setStored('settings', null);
     await saveSettings({ effectsEnabled: false });
     await saveSettings({ aiEnabled: false });
-    expect(await getSettings()).toMatchObject({ effectsEnabled: false, aiEnabled: false, intensity: 'spooky' });
+    expect(await getSettings()).toMatchObject({ effectsEnabled: false, aiEnabled: false, intensity: 'possessed' });
   });
 });
 

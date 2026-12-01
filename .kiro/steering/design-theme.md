@@ -14,8 +14,8 @@
 
 ## Intensity slider
 - **Calm:** no flicker, no fog, colours only.
-- **Spooky (default):** opacity + flicker on possessed, light fog.
-- **Possessed:** stronger flicker + fog + ghost icon drift.
+- **Spooky:** opacity + flicker on possessed, light fog.
+- **Possessed (default):** stronger flicker + fog + ghost icon drift.
 - Changing intensity never changes data, order, or actions.
 
 ## Accessibility

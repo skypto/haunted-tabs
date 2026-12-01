@@ -18,7 +18,7 @@ export interface Settings {
   pageContentOptIn: boolean;
 }
 export const DEFAULT_SETTINGS: Settings = {
-  intensity: 'spooky',
+  intensity: 'possessed',
   effectsEnabled: true,
   aiEnabled: true,
   aiAllTabs: false,
