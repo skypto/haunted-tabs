@@ -38,10 +38,10 @@
 - [ ] 7.4 **Dec 1, 12:00 PM PT CHECKPOINT:** popup + scoring + exorcise/resurrect + demo mode working. If not, cut AI polish and ship rule-based only.
 
 ## Phase 8 — Video + Devpost (Dec 2–3)
-- [ ] 8.1 Record demo video (<3 min) per `docs/demo-script.md`.
-- [ ] 8.2 Fill `docs/DEVPOST_SUBMISSION.md` with real URLs, submit on Devpost.
+- [ ] 8.1 Record the demo video (<3 min).
+- [ ] 8.2 Fill in the real URLs and submit on Devpost.
 - [ ] 8.3 Submit by Dec 4, 2:00 PM PT. No new features on Dec 4.
-## Phase 9 — Sidebar redesign (Nov 30–Dec 2) — docs/DESIGN_REVIEW.md
+## Phase 9 — Sidebar redesign (Nov 30–Dec 2)
 - [ ] 9.1 R1 icon click opens the side panel; popup removed; fallback for Chrome < 114.
 - [ ] 9.2 R3 tabs Ghosts · Séance · Graveyard (renamed from Haunted); R4 compact header; R5 Settings view (AI, haunt effects, guide, about); R2 live refresh.
 - [ ] 9.3 R6 card layout, R7 title clamp + tooltip, R8 sticky toolbar + quiet zero chips + Banish only when needed, R9 unified undo toast, R10 Graveyard tab.
