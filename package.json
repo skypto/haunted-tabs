@@ -15,11 +15,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "eval": "node scripts/eval.mjs",
+    "eval": "vite-node scripts/eval.ts",
     "e2e": "node scripts/e2e-chrome.mjs",
-    "seed": "node scripts/seed-demo.mjs",
+    "seed": "vite-node scripts/seed-demo.ts",
     "build:demo": "vite build --config vite.demo.config.ts",
-    "check:demo": "node scripts/check-demo.mjs"
+    "check:demo": "node scripts/check-demo.mjs",
+    "qa": "npm run typecheck && npm test && npm run eval && npm run build && npm run build:demo && npm run check:demo && npm run e2e"
   },
   "dependencies": {
     "react": "19.2.0",
@@ -33,6 +34,7 @@
     "tailwindcss": "4.1.0",
     "typescript": "5.9.2",
     "vite": "7.1.0",
+    "vite-node": "3.2.4",
     "vitest": "3.2.4",
     "wxt": "0.20.10"
   }

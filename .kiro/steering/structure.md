@@ -19,8 +19,8 @@ demo/index.html               standalone web demo, no build step
 .kiro/                        steering, hooks, agents, specs, settings
 kiro-prompts/                 paste-ready prompts, in order
 docs/                         fill-me, Kiro log, checklists, Devpost copy
-scripts/                      eval.mjs, seed-demo.mjs, e2e-chrome.mjs (real-Chrome harness)
-tests/                        ghosts.test.ts (Vitest + fast-check)
+scripts/                      eval.ts + seed-demo.ts (run the real code via vite-node), check-demo.mjs, e2e-chrome.mjs (real-Chrome checks)
+tests/                        Vitest + fast-check: scoring, undo, archive, AI paths, panel logic, CSS guards, project guards
 ```
 - Keep `src/lib/` free of `chrome.*` and React. Keep UI in `entrypoints/` + `src/components/`.
 - One concern per file. If a file passes 250 lines, split it.

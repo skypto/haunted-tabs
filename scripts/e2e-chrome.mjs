@@ -221,7 +221,10 @@ await helper.ev(`chrome.storage.local.set({undoStack:[{url:'http://x.localhost/o
 check('a 45s-old entry is not offered and is dropped from storage', !/Exorcised "old"/.test(await text(panel)) && (await helper.ev(`chrome.storage.local.get('undoStack').then(o=>o.undoStack.length)`)) === 0);
 
 console.log('== AI path with a stubbed on-device model (headless Chrome has no model)');
-const AI_STUB = `(()=>{ const mk=()=>({ prompt: async (text)=>{ await new Promise(r=>setTimeout(r,150)); if(/séance digest/i.test(text)) return 'Stub digest: all quiet, nothing stirs.'; const n=(text.match(/^\\d+\\. title:/gm)||[]).length; return Array.from({length:n},(_,i)=>(i+1)+'. AI line '+(i+1)).join('\\n'); }, destroy(){} }); const stub={ availability: async()=>'available', create: async()=>mk() }; if (typeof LanguageModel!=='undefined') { LanguageModel.availability=stub.availability; LanguageModel.create=stub.create; } else { globalThis.LanguageModel=stub; } })()`;
+const AI_STUB = `(()=>{ const mk=()=>({ prompt: async (text)=>{ (window.__prompts=window.__prompts||[]).push(text.slice(0,40).replace(/\\n/g,' ')); await new Promise(r=>setTimeout(r,150)); if(/séance digest/i.test(text)) return 'Stub digest: all quiet, nothing stirs.'; const n=(text.match(/^\\d+\\. title:/gm)||[]).length; return Array.from({length:n},(_,i)=>(i+1)+'. AI line '+(i+1)).join('\\n'); }, destroy(){} }); const stub={ availability: async()=>'available', create: async()=>mk() }; if (typeof LanguageModel!=='undefined') { LanguageModel.availability=stub.availability; LanguageModel.create=stub.create; } else { globalThis.LanguageModel=stub; } })()`;
+// Every open panel page reacts to the settings change below and asks the model; give the main page the same fake,
+// otherwise it asks the real (headless, model-less) one and writes a shared failure status that pauses the digest.
+await panel.ev(AI_STUB);
 await helper.ev(`chrome.storage.local.remove(['summaryCache','digestCache','aiStatus'])`);
 await openPage(site('churn', '/churn.html'));
 const aiPanel = await openPage(`chrome-extension://${EXT}/sidepanel.html`, [400, 900]);
@@ -232,6 +235,8 @@ await aiPanel.ev(`chrome.storage.local.remove(['aiStatus','summaryCache','digest
 await aiPanel.ev(`chrome.storage.local.get('settings').then(o=>chrome.storage.local.set({settings:{...o.settings,aiAllTabs:true}}))`);
 const gotAi = await waitFor(async () => (await text(aiPanel)).includes('AI summary — Chrome on-device'), 15000);
 check('cards show "AI summary — Chrome on-device" when the model answers', gotAi >= 0);
+// A call that started before the fake model existed can record its failure late; once the fake model has answered, clear any such leftover so the digest is not held back by its 60 s retry pause.
+await helper.ev(`chrome.storage.local.remove(['aiStatus','digestCache'])`);
 await click(aiPanel, '[role=tab]', 'Séance');
 const gotDigest = await waitFor(async () => (await text(aiPanel)).includes('AI digest — Chrome on-device'), 10000);
 check('Séance shows the AI digest with its source label', gotDigest >= 0 && (await text(aiPanel)).includes('Stub digest: all quiet'));

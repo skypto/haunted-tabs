@@ -46,7 +46,7 @@ export function buildDigest(ghosts: GhostTab[]): string {
   const oldest = [...ghosts].sort((a, b) => b.ageHours - a.ageHours)[0];
   const avg = Math.round(ghosts.reduce((s, g) => s + g.score, 0) / ghosts.length);
   return (
-    `You have ${ghosts.length} ghosts (average haunt ${avg}/100), ` +
+    `You have ${ghosts.length} ghost${ghosts.length === 1 ? '' : 's'} (average haunt ${avg}/100), ` +
     `${dupes} duplicate${dupes === 1 ? '' : 's'}. ` +
     `Oldest is "${shorten(oldest.title || oldest.url)}" from ${Math.round(oldest.ageHours)} hours ago. ` +
     (dupes > 0
