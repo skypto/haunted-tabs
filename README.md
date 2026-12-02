@@ -68,6 +68,9 @@ npm run qa           # all of the above, in order
 
 Open the [hosted demo](https://skypto.github.io/haunted-tabs/), or **`demo/index.html`** in any browser (double-click; no server, no key, no network). It is the real side-panel UI running on 12 sample ghosts, so judges can try the tabs, Settings, Archive and the Séance without installing anything. It is generated from the same code as the extension: `npm run build:demo` rebuilds it, and `npm run check:demo` checks that every card and number matches `npm run eval`.
 
+## Demo video
+[Watch the 1:41 demo on YouTube](https://youtu.be/Z1hcv6EqpBM). It shows the real extension in Chrome (toolbar click, side panel, on-device AI summary, undo, Séance, Graveyard) and the web demo.
+**AI-generated media, disclosed:** the narration voice and music (ElevenLabs), the opening and closing scenes, the ghost character art and the thumbnail (Runway image and video models) are AI-generated. Kiro drove the video tools from an agent session (Runway through MCP) and the video was assembled with Remotion and ffmpeg. All of that happens outside this repository and outside the extension: it is not part of the build, adds no dependency, and the extension itself still makes no network requests. No video sources, media or keys are committed.
 ## Tech
 
 WXT 0.20.x · React 19 · TypeScript · Vite · plain CSS with design tokens · Vitest + fast-check · Chrome Side Panel API · Chrome built-in AI (on-device, optional) · `chrome.tabs` / `chrome.storage.local` / `chrome.alarms` — no backend server, no login, no network requests.
