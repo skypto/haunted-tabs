@@ -5,7 +5,7 @@ import { DEMO_TABS } from '../src/lib/demo-data';
 import { scoreTab, sortGhosts } from '../src/lib/ghosts';
 import { buildDigest } from '../src/lib/ai';
 import { ruleSummaryFor } from '../src/lib/summary-rules';
-import { seanceStats } from '../src/lib/seance';
+import { heaviestSites, seanceStats } from '../src/lib/seance';
 import { TYPE_ORDER } from '../src/lib/ghost-info';
 
 const now = Date.now();
@@ -23,6 +23,7 @@ const s = seanceStats(ghosts);
 const typeLine = TYPE_ORDER.map((t) => `${t} ${s.byType[t]}`).join(', ');
 console.log(`By type: ${typeLine}`);
 console.log(`By level: ${Object.entries(s.byLevel).map(([l, n]) => `${l} ${n}`).join(', ')}`);
+console.log(`Heaviest sites: ${heaviestSites(ghosts).map((x) => `${x.domain} | ${x.count} | ${x.average}`).join(' ; ')}`);
 console.log('Checks: 12 ghosts:', ghosts.length === 12);
 console.log('Checks: all scores 0-100:', ghosts.every((g) => g.score >= 0 && g.score <= 100));
 console.log('Checks: sorted by score, highest first:', ghosts.every((g, i) => i === 0 || ghosts[i - 1].score >= g.score));

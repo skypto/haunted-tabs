@@ -7,7 +7,7 @@ export default defineConfig({
     name: 'Haunted Tabs',
     description:
       'Neglected tabs come back as ghosts. AI summarises them, you resurrect, exorcise or archive them.',
-    version: '0.1.0',
+    version: '0.1.1',
     permissions: ['tabs', 'storage', 'alarms', 'sidePanel'],
     host_permissions: [],
     action: {

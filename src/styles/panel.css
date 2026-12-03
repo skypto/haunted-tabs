@@ -23,7 +23,7 @@ html, body { margin: 0; background: var(--hw-ink); }
 
 /* scrolling area + sticky toolbar */
 .hw-content { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: var(--hw-space-4); }
-.hw-toolbar { position: sticky; top: 0; z-index: 2; display: grid; gap: var(--hw-space-2); padding: var(--hw-space-2) 0; background: var(--hw-ink); border-bottom: 1px solid var(--hw-border); }
+.hw-toolbar { position: sticky; top: 0; z-index: 2; display: grid; gap: var(--hw-space-1); padding: var(--hw-space-1) 0 var(--hw-space-2); background: var(--hw-ink); border-bottom: 1px solid var(--hw-border); }
 .hw-search { display: flex; gap: 6px; }
 .hw-search input { flex: 1; min-width: 0; padding: 6px 8px; background: var(--hw-surface); color: var(--hw-text); border: 1px solid var(--hw-border); border-radius: 8px; font: var(--hw-fs-md) var(--hw-font); }
 .hw-search input::placeholder { color: var(--hw-muted); }

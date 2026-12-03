@@ -27,8 +27,8 @@ Each ghost has a **haunt score 0–100** (Calm 0–29, Eerie 30–54, Haunted 55
 
 Click the toolbar icon and the **side panel** opens with three tabs:
 
-- **Ghosts** — the list, grouped by haunt level, with search and a type filter.
-- **Séance** — the daily digest: ghosts, average haunt, duplicates, the oldest tab and plain next steps.
+- **Ghosts** — the list, grouped by haunt level, with search, a type filter and a haunt-level filter (Possessed, Haunted, Eerie, Calm, each with a count).
+- **Séance** — the daily digest: ghosts, average haunt, duplicates, the heaviest sites, the oldest tab and plain next steps.
 - **Graveyard** — archived tabs.
 
 The gear at the top right opens **Settings** (summaries, haunt effects, a quick guide to the ghost types). The panel remembers your place and has a compact mode.

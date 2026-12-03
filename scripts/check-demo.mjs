@@ -59,9 +59,12 @@ check('no model or AI label in demo mode', !(await p.ev('document.body.innerText
 
 await click(p, '[role=tab]', 'Séance'); await sleep(500);
 const seance = await p.ev(`(()=>{const t=[...document.querySelectorAll('.hw-tile')].map(x=>x.innerText.replace(/\\s+/g,' ')); return {tiles:t, text:document.querySelector('.hw-digest-text').textContent}})()`);
+const siteRows = await p.ev(`[...document.querySelectorAll('#hw-s-sites ~ .hw-rows li')].map(li=>li.innerText.replace(/\\s+/g,' ').trim())`);
 await p.shot('demo-400-seance');
 const num = (label) => +(seance.tiles.find((t) => t.startsWith(label))?.match(/(\d+)/)?.[1] ?? NaN);
 check('Séance numbers match the eval digest (ghosts, average, duplicates, oldest hours)', num('Ghosts') === +digest[1] && num('Average haunt') === +digest[2] && num('Duplicates') === +digest[3] && num('Oldest') === +digest[5], JSON.stringify(seance.tiles));
+const evalSites = (/^Heaviest sites: (.*)$/m.exec(evalOut)?.[1] ?? '').split(' ; ').filter(Boolean).map((x) => x.split(' | '));
+check('Heaviest sites match the eval output (site, tab count, average, order)', evalSites.length > 0 && evalSites.length === siteRows.length && evalSites.every(([d, n, a], i) => siteRows[i].includes(d) && siteRows[i].includes(`${n} ${+n === 1 ? 'tab' : 'tabs'}`) && siteRows[i].trim().endsWith(a)), JSON.stringify({ evalSites, siteRows }));
 check('the reading is the rule-based digest of the same facts', seance.text.includes(`You have ${digest[1]} ghosts`) && seance.text.includes(`average haunt ${digest[2]}/100`));
 
 await click(p, '.hw-gear'); await sleep(400);

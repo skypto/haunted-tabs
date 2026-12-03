@@ -78,12 +78,12 @@ export default function AiSettings() {
       <p className="hw-row">
         Chrome AI status: <strong>{BADGE[avail]}</strong>
         {avail === 'downloadable' && progress === null && (
-          <> <button onClick={() => void download()}>Download model</button></>
+          <> <button className="hw-primary" onClick={() => void download()}>Download model</button></>
         )}
         {progress !== null && <> {progress}%</>}
       </p>
       <div className="hw-row">
-        <button onClick={() => void runTest()} disabled={testing}>{testing ? 'Testing…' : 'Test connection'}</button>
+        <button className="hw-primary" onClick={() => void runTest()} disabled={testing}>{testing ? 'Testing…' : 'Test connection'}</button>
         <span className="hw-muted"> Sends one tiny fixed prompt to the on-device model, no tab data.</span>
         {result && (
           <p role="status" className={result.ok ? 'hw-ok' : 'hw-error'}>

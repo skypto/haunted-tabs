@@ -1,11 +1,11 @@
 // The Séance tab, laid out as readable sections instead of one compressed block:
-// At a glance · By type · By urgency · The reading · Oldest ghost · Suggested next steps.
+// At a glance · By type · By urgency · Heaviest sites · The reading · Oldest ghost · Suggested next steps.
 // Numbers and suggestions are computed from the same ghost list as the Ghosts tab; only
 // "The reading" can be drafted by the on-device AI, and its source is always shown.
 import type { GhostTab } from '../lib/ghosts';
 import type { DigestInfo } from '../lib/ai/refresh';
 import { LEVEL_INFO, LEVEL_ORDER, TYPE_INFO, TYPE_ORDER } from '../lib/ghost-info';
-import { seanceStats, seanceSuggestions } from '../lib/seance';
+import { heaviestSites, seanceStats, seanceSuggestions } from '../lib/seance';
 import EmptyState from './EmptyState';
 import GhostIcon from './GhostIcon';
 
@@ -23,6 +23,7 @@ export default function SeanceView({ ghosts, isDemo, digest, onResurrect }: { gh
   }
   const s = seanceStats(ghosts);
   const steps = seanceSuggestions(ghosts);
+  const sites = heaviestSites(ghosts);
   const tiles: [string, string][] = [['Ghosts', String(s.total)], ['Average haunt', `${s.average}/100`], ['Duplicates', String(s.duplicates)], ['Oldest', `${Math.round(s.oldest?.ageHours ?? 0)}h`]];
   const source = digest.source === 'ai' ? `✨ AI digest${digest.detail ? ` — ${digest.detail}` : ''}` : '📏 Rule-based digest';
   return (
@@ -55,6 +56,14 @@ export default function SeanceView({ ghosts, isDemo, digest, onResurrect }: { gh
         </ul>
       </section>
 
+      <section className="hw-seance-card" aria-labelledby="hw-s-sites">
+        <h3 id="hw-s-sites">Heaviest sites <span className="hw-muted">(average haunt)</span></h3>
+        <ul className="hw-rows">
+          {sites.map((x) => (
+            <li key={x.domain}><span className={`hw-group-dot hw-dot-${x.level}`} aria-hidden="true" /><span className="hw-row-label">{x.domain} <span className="hw-muted">{x.count} {x.count === 1 ? 'tab' : 'tabs'}</span></span><Bar value={x.average} total={100} className={`hw-dot-${x.level}`} /><b>{x.average}</b></li>
+          ))}
+        </ul>
+      </section>
       <section className="hw-seance-card hw-reading" aria-labelledby="hw-s-reading">
         <h3 id="hw-s-reading">The reading</h3>
         <p className="hw-digest-text">{digest.text}</p>

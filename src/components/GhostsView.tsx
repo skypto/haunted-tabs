@@ -1,4 +1,4 @@
-// The Ghosts tab: toolbar (search, type filter, Banish) pinned on top, then the ghost list
+// The Ghosts tab: toolbar (search, type filter, haunt-level filter, Banish) pinned on top, then the ghost list
 // grouped by haunt level. Grouping is by score band, so the order is the same as the flat list.
 import { useMemo, useState } from 'react';
 import type { GhostTab } from '../lib/ghosts';
@@ -7,10 +7,11 @@ import { archiveGhost } from '../chrome/archive';
 import { closeWithUndo, focusGhost } from '../chrome/actions';
 import { pickBanishable } from '../lib/banish';
 import { defaultCollapsed, groupByLevel } from '../lib/group-ghosts';
-import { matchesQuery } from '../lib/ghost-search';
-import { TYPE_INFO, type HauntLevel } from '../lib/ghost-info';
+import { countByLevel, matchesLevel, matchesQuery } from '../lib/ghost-search';
+import { LEVEL_INFO, TYPE_INFO, type HauntLevel } from '../lib/ghost-info';
 import GhostCard from './GhostCard';
 import GhostFilter, { type GhostFilterValue } from './GhostFilter';
+import LevelFilter, { type LevelFilterValue } from './LevelFilter';
 import EmptyState from './EmptyState';
 
 export default function GhostsView({
@@ -29,6 +30,7 @@ export default function GhostsView({
   setOpen: (o: Partial<Record<HauntLevel, boolean>>) => void;
 }) {
   const [query, setQuery] = useState('');
+  const [level, setLevel] = useState<LevelFilterValue>('all');
   const [confirmBanish, setConfirmBanish] = useState(false);
 
   const summaryOf = (g: GhostTab): SummaryResult => summaries.get(g.id) ?? ruleResult(g, ghosts);
@@ -38,10 +40,11 @@ export default function GhostsView({
     for (const g of ghosts) c[g.type] += 1;
     return c;
   }, [ghosts]);
+  const levelCounts = useMemo(() => countByLevel(ghosts), [ghosts]);
   const searching = query.trim() !== '';
   const visible = useMemo(
-    () => ghosts.filter((g) => (filter === 'all' || g.type === filter) && matchesQuery(g, summaries.get(g.id)?.text ?? ruleResult(g, ghosts).text, query)),
-    [ghosts, filter, query, summaries],
+    () => ghosts.filter((g) => (filter === 'all' || g.type === filter) && matchesLevel(g, level) && matchesQuery(g, summaries.get(g.id)?.text ?? ruleResult(g, ghosts).text, query)),
+    [ghosts, filter, level, query, summaries],
   );
   const groups = useMemo(() => groupByLevel(visible), [visible]);
 
@@ -69,6 +72,7 @@ export default function GhostsView({
           {searching && <button onClick={() => setQuery('')} aria-label="Clear search">Clear</button>}
         </div>
         <GhostFilter value={filter} onChange={setFilter} counts={counts} />
+        <LevelFilter value={level} onChange={setLevel} counts={levelCounts} />
         {(confirmBanish && banishable.length > 0 ? (
           <div className="hw-confirm" role="alertdialog" aria-label="Confirm banish">
             <p><strong>Banish {banishable.length} duplicate{banishable.length === 1 ? '' : 's'}?</strong></p>
@@ -88,7 +92,7 @@ export default function GhostsView({
       {loading && <EmptyState title="Summoning ghosts…" />}
       {!loading && ghosts.length === 0 && <EmptyState title="No ghosts. The house is quiet… for now." hint="Open a few tabs and they will show up here." />}
       {!loading && ghosts.length > 0 && visible.length === 0 && (
-        <EmptyState title={filter === 'all' ? 'No ghosts match your search.' : `No ${TYPE_INFO[filter].plural.toLowerCase()} here.`} hint="Try All, or clear the search." />
+        <EmptyState title={query.trim() !== '' ? 'No ghosts match your search.' : level !== 'all' ? `No ${LEVEL_INFO[level].label.toLowerCase()} ghosts here.` : filter !== 'all' ? `No ${TYPE_INFO[filter].plural.toLowerCase()} here.` : 'No ghosts match.'} hint="Try All, or clear the search." />
       )}
 
       {groups.map((gr) => {

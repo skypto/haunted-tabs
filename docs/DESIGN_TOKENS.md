@@ -18,6 +18,7 @@
 - UI: system-ui stack. Display (headings): Georgia, serif — gives the séance / storybook feel without a webfont download.
 - Ghost title 13px, meta 11px, summary 12px, source label 10px.
 
+- Primary button (Settings → Summaries: Download model, Test connection): `--hw-orange` fill, `--hw-ink` bold text (about 7:1), soft glow via `box-shadow` only; busy or disabled switches to the muted dashed style. Never opacity or filter.
 ## Motion
 - Flicker: `hw-flicker` 2.4s, possessed cards only. It pulses the ghost icon and a red glow, never the text (a dipping title would fail AA mid-flicker). A slow stutter (two quick dips, then a longer one) every 2.4s. Spooky dips to 30% of base, Possessed to 10%. Only cards scoring 80+ flicker.
 - Fog: `hw-fog` slow translate, header / Graveyard only.
@@ -45,7 +46,7 @@ Opacity applies to the ghost icon, the title and the card fill (the card blends 
 
 ## Side panel layout
 - Header (logo, title, gear top right, one stat line with the average-haunt meter) → tabs **Ghosts · Séance · Graveyard** (counts in the labels) → scrolling content → toast bar (below the content, never over buttons).
-- Ghosts: sticky toolbar (search, type chips, Banish when there is something to banish), then groups **Possessed 80+ · Haunted 55–79 · Eerie 30–54 · Calm 0–29**, each collapsible. Calm starts collapsed above 8 cards when other groups exist. Group order = score order.
+- Ghosts: sticky toolbar (search, type chips, haunt-level chips, Banish when there is something to banish), then groups **Possessed 80+ · Haunted 55–79 · Eerie 30–54 · Calm 0–29**, each collapsible. Calm starts collapsed above 8 cards when other groups exist. Group order = score order.
 - Card: icon, title (2-line clamp, full text in tooltip), score badge with level word, meta (type · domain · age), summary, source label, three actions in one row.
 - Settings (gear): Summaries, Haunt effects, Display (Comfortable / Compact), Quick guide, About. Designed for 320–640 px wide.
 

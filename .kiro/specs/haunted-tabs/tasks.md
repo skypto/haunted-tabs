@@ -47,4 +47,5 @@
 - [ ] 9.3 R6 card layout, R7 title clamp + tooltip, R8 sticky toolbar + quiet zero chips + Banish only when needed, R9 unified undo toast, R10 Graveyard tab.
 - [ ] 9.4 R12 SVG ghosts, R13 grouping + collapse, R14 search, R15 Séance tiles, R11 empty states, R16 tokens, R17 a11y, R18 real-Chrome harness.
 - [ ] 9.4b R20 remember last tab / groups / filter; R19 compact density in Settings → Display.
+- [x] 9.6 Settings primary buttons (filled orange), Séance "Heaviest sites", Ghosts "Haunt" level filter row (R1, R4, R6). Release 0.1.1.
 - [ ] 9.5 Freeze Dec 2 noon: full acceptance, then merge to main; otherwise ship main as is.

@@ -272,6 +272,14 @@ await panel.ev(`document.querySelectorAll('input[name=density]')[0].click()`); a
 await click(panel, '.hw-back'); await sleep(300);
 
 console.log('== Remember your place');
+// Haunt-level filter row (second row): narrows the list, never changes scores or order, and is not remembered.
+const levelRow = await panel.ev(`(()=>{const r=[...document.querySelectorAll('.hw-filter')].find(x=>x.getAttribute('aria-label')?.includes('haunt level')); return r?[...r.querySelectorAll('button')].map(b=>b.textContent.trim()):null})()`);
+check('a Haunt row offers All, Possessed, Haunted, Eerie and Calm with counts', !!levelRow && levelRow.length === 5 && levelRow[0].startsWith('All') && /^Possessed \d+$/.test(levelRow[1]) && /^Calm \d+$/.test(levelRow[4]), JSON.stringify(levelRow));
+const lvlBefore = await panel.ev(`document.querySelectorAll('.hw-ghost-card').length`);
+await panel.ev(`[...document.querySelectorAll('.hw-filter')].find(x=>x.getAttribute('aria-label')?.includes('haunt level')).querySelectorAll('button')[4].click()`); await sleep(300);
+check('choosing Calm shows only Calm cards, in one group', await panel.ev(`(()=>{const cs=[...document.querySelectorAll('.hw-ghost-card')]; return cs.length>0 && cs.every(c=>c.classList.contains('hw-calm')) && document.querySelectorAll('.hw-group').length===1})()`));
+await panel.ev(`[...document.querySelectorAll('.hw-filter')].find(x=>x.getAttribute('aria-label')?.includes('haunt level')).querySelectorAll('button')[0].click()`); await sleep(300);
+check('choosing All brings every card back', (await panel.ev(`document.querySelectorAll('.hw-ghost-card').length`)) === lvlBefore);
 await click(panel, '.hw-filter button', 'Wraiths'); await sleep(300);
 await click(panel, '.hw-group-head button'); await sleep(300); // collapse the (only) Calm group
 check('before reopening: Wraiths filter on, Calm group collapsed', (await panel.ev(`document.querySelector('.hw-filter button[aria-pressed=true]').textContent.startsWith('Wraiths') && document.querySelectorAll('.hw-ghost-card').length===0`)) === true);
