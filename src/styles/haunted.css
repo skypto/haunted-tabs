@@ -152,6 +152,10 @@
 .hw-settings button { background: var(--hw-surface-2); color: var(--hw-text); border: 1px solid var(--hw-border); border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; }
 /* Disabled buttons change colour and border, never opacity. */
 .hw-settings button:disabled { color: var(--hw-muted); border-style: dashed; cursor: not-allowed; }
+/* Primary action in Settings: filled orange, dark bold text, soft glow (box-shadow only, never opacity). */
+.hw-settings button.hw-primary { background: var(--hw-orange); color: var(--hw-ink); border-color: var(--hw-orange); font-weight: 700; padding: 6px 14px; min-height: 30px; box-shadow: 0 0 10px rgba(255, 122, 26, 0.35); }
+.hw-settings button.hw-primary:hover:not(:disabled) { background: #ff9350; border-color: #ff9350; }
+.hw-settings button.hw-primary:disabled { background: var(--hw-surface-2); color: var(--hw-muted); border-color: var(--hw-border); border-style: dashed; box-shadow: none; }
 .hw-error { color: var(--hw-red); margin: 6px 0; }
 .hw-ok { color: var(--hw-green); }
 

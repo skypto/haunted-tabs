@@ -1,6 +1,6 @@
 // Séance numbers and suggestions, derived from the same ghost list as the Ghosts tab.
 // Pure and rule-based: the AI only drafts the "reading"; these facts never come from a model.
-import type { GhostTab } from './ghosts';
+import { hauntLevelFor, type GhostTab } from './ghosts';
 import { pickBanishable } from './banish';
 import { LEVEL_ORDER, TYPE_ORDER, type HauntLevel } from './ghost-info';
 
@@ -28,6 +28,20 @@ export function seanceStats(ghosts: GhostTab[]): SeanceStats {
   };
 }
 
+export interface SiteRow { domain: string; count: number; average: number; level: HauntLevel }
+/** The sites holding the most haunted tabs: average score per domain, strongest first. Ties: more tabs, then name. */
+export function heaviestSites(ghosts: GhostTab[], limit = 5): SiteRow[] {
+  const buckets = new Map<string, { count: number; total: number; top: number }>();
+  for (const g of ghosts) {
+    const b = buckets.get(g.domain) ?? { count: 0, total: 0, top: 0 };
+    b.count += 1; b.total += g.score; b.top = Math.max(b.top, g.score);
+    buckets.set(g.domain, b);
+  }
+  return [...buckets.entries()]
+    .map(([domain, b]) => ({ domain, count: b.count, average: Math.round(b.total / b.count), level: hauntLevelFor(b.top) }))
+    .sort((a, b) => b.average - a.average || b.count - a.count || a.domain.localeCompare(b.domain))
+    .slice(0, limit);
+}
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Plain next steps from the counts. Never invents anything about the pages themselves. */

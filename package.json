@@ -1,7 +1,7 @@
 {
   "name": "haunted-tabs",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Haunted Tabs — neglected tabs come back as ghosts. Kiroween 2026, Costume Contest.",
   "license": "MIT",
   "type": "module",
